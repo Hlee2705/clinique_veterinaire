@@ -10,3 +10,13 @@ CREATE TABLE IF NOT EXISTS users (
   telephone VARCHAR(20) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+
+/*
+role : id, libelle
+utilisateur : id, email, mdp, id_role, id_utilisateur_info
+utilisateur_info : id, nom, prenom, adresse
+espece : id, libelle
+race: id, libelle, id_espece
+animal: id, nom, id_race, dtn (nullable),  
+*/

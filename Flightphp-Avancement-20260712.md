@@ -13,7 +13,7 @@
 | ETU 2 (numéro étudiant du membre 2)         | 4136                    |
 | Contexte choisi (gargote, papeterie, autre) | autre(suivi de lecture) |
 | Nom du projet                               | vakio                   |
-| Adresse du dépôt Git                        | https://github.com/Hlee2705/vakio_flight.git|
+| Adresse du dépôt Git                        | https://github.com/Hlee2705/clinique_veterinaire.git|
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -23,9 +23,9 @@
 
 | #   | Étape                                                | Statut  | Date de fin |
 | --- | ---------------------------------------------------- | ------- | ----------- |
-| 1   | Organisation du binôme                               | À faire | ...         |
-| 2   | Environnement installé                               | À faire | …           |
-| 3   | Premier « Hello » avec Flight                        | À faire | …           |
+| 1   | Organisation du binôme                               | Terminé | 07/12/26    |
+| 2   | Environnement installé                               | Terminé | 07/12/26    |
+| 3   | Premier « Hello » avec Flight                        | En cours| 07/12/26    |
 | 4   | Cahier des charges lu et note de recherche commencée | À faire | …           |
 | 5   | Modèle de données et base SQLite                     | À faire | …           |
 | 6   | Première entité de bout en bout (clients)            | À faire | …           |
@@ -38,33 +38,37 @@
 ## Étape 1 : Organisation du binôme
 
 - [x] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** 
+- Contexte et nom du projet choisis (RAOYo)
+- Dépôt Git partagé créé, les deux membres y ont accès (Hlee2705)
+- `.gitignore` en place (au minimum `vendor/`) (Hlee2705)
+- Règles de travail écrites (branches, messages de commit) (nous deux)
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucune
 
 ---
 
 ## Étape 2 : Environnement
 
-- [ ] PHP installé (version : …)
-- [ ] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] PHP installé (version : 8.3.6)
+- [x] Composer installé (version : 2.7.1)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** aucune
 
 ---
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
+- [x] FlightPHP installé
 - [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] Choix de départ : squelette / ~~minimal~~ (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
@@ -74,7 +78,7 @@
 
 ## Étape 4 : Cahier des charges et note de recherche
 
-- [ ] Cahier des charges lu par les deux membres
+- [x] Cahier des charges lu par les deux membres
 - [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
@@ -88,7 +92,7 @@
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| l'utilité de order et orederLine pour une clinique veterinaire | cumul des examens, soins et medicaments prescrits. Tout cette accumulation fait augmenter le prix total et constitue les orderLine | Google IA |
 
 ---
 
