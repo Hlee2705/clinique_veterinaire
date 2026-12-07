@@ -1,22 +1,104 @@
-CREATE DATABASE IF NOT EXISTS tp_validation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE tp_validation;
+PRAGMA foreign_keys = ON;
 
-CREATE TABLE IF NOT EXISTS users (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  nom VARCHAR(100) NOT NULL,
-  prenom VARCHAR(100) NOT NULL,
-  email VARCHAR(150) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
-  telephone VARCHAR(20) NOT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+-- Rôles
+CREATE TABLE role (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
 );
 
+-- Informations personnelles des utilisateurs
+CREATE TABLE utilisateur_info (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    adresse TEXT
+);
 
-/*
-role : id, libelle
-utilisateur : id, email, mdp, id_role, id_utilisateur_info
-utilisateur_info : id, nom, prenom, adresse
-espece : id, libelle
-race: id, libelle, id_espece
-animal: id, nom, id_race, dtn (nullable),  
-*/
+-- Utilisateurs
+CREATE TABLE utilisateur (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL UNIQUE,
+    mdp TEXT NOT NULL,
+    id_role INTEGER NOT NULL,
+    id_utilisateur_info INTEGER NOT NULL UNIQUE,
+
+    FOREIGN KEY (id_role) REFERENCES role(id),
+    FOREIGN KEY (id_utilisateur_info) REFERENCES utilisateur_info(id)
+);
+
+-- Espèces
+CREATE TABLE espece (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+-- Races
+CREATE TABLE race (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL,
+    id_espece INTEGER NOT NULL,
+
+    FOREIGN KEY (id_espece) REFERENCES espece(id),
+    UNIQUE (libelle, id_espece)
+);
+
+-- Animaux
+CREATE TABLE animal (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    id_race INTEGER NOT NULL,
+    dtn TEXT,
+    poids REAL NOT NULL CHECK (poids > 0),
+
+    FOREIGN KEY (id_race) REFERENCES race(id)
+);
+
+-- Propriétés : association entre utilisateurs et animaux
+CREATE TABLE propriete (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    id_animal INTEGER NOT NULL,
+
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id),
+    FOREIGN KEY (id_animal) REFERENCES animal(id),
+    UNIQUE (id_utilisateur, id_animal)
+);
+
+-- Catégories
+CREATE TABLE categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
+-- Produits
+CREATE TABLE produit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_produit TEXT NOT NULL,
+    id_categorie INTEGER NOT NULL,
+    prix REAL NOT NULL CHECK (prix >= 0),
+
+    FOREIGN KEY (id_categorie) REFERENCES categorie(id)
+);
+
+-- Commandes
+CREATE TABLE commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_utilisateur INTEGER NOT NULL,
+    id_animal INTEGER NOT NULL,
+    date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    total REAL NOT NULL DEFAULT 0 CHECK (total >= 0),
+
+    FOREIGN KEY (id_utilisateur) REFERENCES utilisateur(id),
+    FOREIGN KEY (id_animal) REFERENCES animal(id)
+);
+
+-- Lignes de commande
+CREATE TABLE ligne_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_commande INTEGER NOT NULL,
+    prix REAL NOT NULL CHECK (prix >= 0),
+    id_produit INTEGER NOT NULL,
+
+    FOREIGN KEY (id_commande) REFERENCES commande(id),
+    FOREIGN KEY (id_produit) REFERENCES produit(id)
+);
