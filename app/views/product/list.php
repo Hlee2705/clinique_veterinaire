@@ -22,9 +22,11 @@
             <h2>Liste des produits</h2>
 
             <ul>
-                <li><a href="#">Tous</a></li>
-                <?php foreach($categories as $categorie) { ?>
-                <li><a href="#"><?= $categorie['libelle'] ?></a></li>
+                <li><a href="/products">Tous</a></li>
+                <?php foreach ($categories as $categorie) { ?>
+                    <li>
+                        <a href="/products/categorie/<?= $categorie['id'] ?>"><?= $categorie['libelle'] ?></a>
+                    </li>
                 <?php } ?>
             </ul>
 
@@ -40,15 +42,15 @@
 
                 <tbody>
                     <?php foreach ($products as $product) { ?>
-                    <tr>
-                        <td><?= $product['nom_produit'] ?></td>
-                        <td><?= $product['categorie'] ?></td>
-                        <td><?= $product['prix'] ?></td>
-                        <td>
-                            <a href="modifier.php?id=1">Modifier</a>
-                            <a href="supprimer.php?id=1">Supprimer</a>
-                        </td>
-                    </tr>
+                        <tr>
+                            <td><?= $product['nom_produit'] ?></td>
+                            <td><?= $product['categorie'] ?></td>
+                            <td><?= $product['prix'] ?></td>
+                            <td>
+                                <a href="modifier.php?id=1">Modifier</a>
+                                <a href="supprimer.php?id=1">Supprimer</a>
+                            </td>
+                        </tr>
                     <?php } ?>
                 </tbody>
             </table>
