@@ -5,9 +5,22 @@ require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 
+require_once __DIR__ . '/services/AuthService.php';
+
 // Charger les contrôleurs
 require_once __DIR__ . '/controllers/AuthController.php';
 
+// route d'accueil
+Flight::route('GET /', function () {
+
+    // Vérifier si l'utilisateur est connecté
+    if (!isset($_SESSION['user'])) {
+        Flight::redirect('/login');
+        return;
+    }
+
+    Flight::render('home');
+});
 
 // ========================================
 // ROUTES D'AUTHENTIFICATION
@@ -29,4 +42,18 @@ Flight::route(
 Flight::route(
     'POST /api/validate/register',
     ['AuthController', 'validateRegisterAjax']
+);
+
+// routes de connexion 
+
+// afficher le formulaire de connexion
+Flight::route(
+    'GET /login',
+    ['AuthController', 'showLogin']
+);
+
+// traiter la connexion
+Flight::route(
+    'POST /login',
+    ['AuthController', 'postLogin']
 );

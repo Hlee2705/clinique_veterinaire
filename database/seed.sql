@@ -30,8 +30,8 @@ INSERT INTO utilisateur_info (id, nom, prenom, adresse) VALUES
 -- =========================================
 
 INSERT INTO utilisateur (id, email, mdp, id_role, id_utilisateur_info) VALUES
-(1, 'admin@clinique.mg', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 3, 1),
-(2, 'gestionnaire@clinique.mg', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 2, 2),
+(1, 'admin@gmail.com', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 3, 1),
+(2, 'gestionnaire@gmail.com', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 2, 2),
 (3, 'jean@gmail.com', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 1, 3),
 (4, 'sarah@gmail.com', '$2y$10$pxVYuGImpzICiLLyb53Mse/A8.unkUtQH2blgTPf9Rg5fiY6iBcwK', 1, 4);
 
