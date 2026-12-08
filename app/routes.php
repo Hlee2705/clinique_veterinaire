@@ -1,15 +1,23 @@
 <?php
 
 // Charger les dépendances
+require_once __DIR__ . '/config/database.php';
+
 require_once __DIR__ . '/repositories/UserRepository.php';
+
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 
+<<<<<<< HEAD
 require_once __DIR__ . '/services/AuthService.php';
 
 // Charger les contrôleurs
+=======
+>>>>>>> dev
 require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/ProductController.php';
 
+<<<<<<< HEAD
 // route d'accueil
 Flight::route('GET /', function () {
 
@@ -21,11 +29,12 @@ Flight::route('GET /', function () {
 
     Flight::render('home');
 });
+=======
+// Miantso an'ilay controller
+$productController = new ProductController();
+>>>>>>> dev
 
-// ========================================
-// ROUTES D'AUTHENTIFICATION
-// ========================================
-
+// Auth
 // Afficher le formulaire d'inscription
 Flight::route(
     'GET /register',
@@ -43,6 +52,7 @@ Flight::route(
     'POST /api/validate/register',
     ['AuthController', 'validateRegisterAjax']
 );
+<<<<<<< HEAD
 
 // routes de connexion 
 
@@ -57,3 +67,10 @@ Flight::route(
     'POST /login',
     ['AuthController', 'postLogin']
 );
+=======
+require_once __DIR__ . '/controllers/ProductController.php';
+
+// Products
+Flight::route('GET /products', ['productController', 'getList']);
+Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
+>>>>>>> dev
