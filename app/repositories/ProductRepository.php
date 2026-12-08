@@ -4,7 +4,7 @@ class ProductRepository {
   public function __construct(PDO $pdo) { $this->pdo = $pdo; }
 
     public function findAll(): array {
-        $sql = "SELECT * FROM product";
+        $sql = "SELECT * FROM produit";
         $stmt = $this->pdo->query($sql);
     
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
