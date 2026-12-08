@@ -1,15 +1,9 @@
 <?php
-require_once __DIR__ . '/config.php';
 
-Flight::register('db', 'PDO', array(
-    "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=" . DB_CHARSET,
-    DB_USER,
-    DB_PASS,
-    array(
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    )
-));
+require_once __DIR__ . '/config/database.php';
+
+// Enregistrer la connexion dans Flight
+Flight::register('db', SQLiteDatabase::class);
 
 Flight::set('flight.views.path', __DIR__ . '/views');
 
