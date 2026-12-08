@@ -1,81 +1,144 @@
 <?php
-class AuthController {
 
-  public static function showRegister() {
-    Flight::render('auth/register', [
-      'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-      'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-      'success' => false
-    ]);
-  }
-
-  public static function validateRegisterAjax() {
-    header('Content-Type: application/json; charset=utf-8');
-
-    try {
-      $pdo  = Flight::db();
-      $repo = new UserRepository($pdo);
-
-      $req = Flight::request();
-
-      $input = [
-        'nom' => $req->data->nom,
-        'prenom' => $req->data->prenom,
-        'email' => $req->data->email,
-        'password' => $req->data->password,
-        'confirm_password' => $req->data->confirm_password,
-        'telephone' => $req->data->telephone,
-      ];
-
-      $res = Validator::validateRegister($input, $repo);
-
-      Flight::json([
-        'ok' => $res['ok'],
-        'errors' => $res['errors'],
-        'values' => $res['values'],
-      ]);
-    } catch (Throwable $e) {
-      http_response_code(500);
-      Flight::json([
-        'ok' => false,
-        'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
-        'values' => []
-      ]);
-    }
-  }
-
-  public static function postRegister() {
-    $pdo  = Flight::db();
-    $repo = new UserRepository($pdo);
-    $svc  = new UserService($repo);
-
-    $req = Flight::request();
-
-    $input = [
-      'nom' => $req->data->nom,
-      'prenom' => $req->data->prenom,
-      'email' => $req->data->email,
-      'password' => $req->data->password,
-      'confirm_password' => $req->data->confirm_password,
-      'telephone' => $req->data->telephone,
-    ];
-
-    $res = Validator::validateRegister($input, $repo);
-
-    if ($res['ok']) {
-      $svc->register($res['values'], (string)$input['password']);
-      Flight::render('auth/register', [
-        'values' => ['nom'=>'','prenom'=>'','email'=>'','telephone'=>''],
-        'errors' => ['nom'=>'','prenom'=>'','email'=>'','password'=>'','confirm_password'=>'','telephone'=>''],
-        'success' => true
-      ]);
-      return;
+class AuthController
+{
+    /**
+     * Afficher le formulaire d'inscription.
+     */
+    public static function showRegister()
+    {
+        Flight::render('auth/register', [
+            'values' => [
+                'nom' => '',
+                'prenom' => '',
+                'email' => '',
+                'adresse' => ''
+            ],
+            'errors' => [
+                'nom' => '',
+                'prenom' => '',
+                'email' => '',
+                'adresse' => '',
+                'password' => '',
+                'confirm_password' => ''
+            ],
+            'success' => false
+        ]);
     }
 
-    Flight::render('auth/register', [
-      'values' => $res['values'],
-      'errors' => $res['errors'],
-      'success' => false
-    ]);
-  }
+    /**
+     * Valider les données du formulaire via AJAX.
+     */
+    public static function validateRegisterAjax()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            $pdo = Flight::db();
+
+            $repo = new UserRepository($pdo);
+
+            $req = Flight::request();
+
+            $input = [
+                'nom' => $req->data->nom ?? '',
+                'prenom' => $req->data->prenom ?? '',
+                'email' => $req->data->email ?? '',
+                'adresse' => $req->data->adresse ?? '',
+                'password' => $req->data->password ?? '',
+                'confirm_password' => $req->data->confirm_password ?? ''
+            ];
+
+            $res = Validator::validateRegister($input, $repo);
+
+            Flight::json([
+                'ok' => $res['ok'],
+                'errors' => $res['errors'],
+                'values' => $res['values']
+            ]);
+
+        } catch (Throwable $e) {
+            http_response_code(500);
+
+            Flight::json([
+                'ok' => false,
+                'errors' => [
+                    '_global' => 'Erreur serveur lors de la validation.'
+                ],
+                'values' => []
+            ]);
+        }
+    }
+
+    /**
+     * Traiter l'inscription d'un nouvel utilisateur.
+     */
+    public static function postRegister()
+    {
+        $pdo = Flight::db();
+
+        $repo = new UserRepository($pdo);
+
+        $service = new UserService($repo);
+
+        $req = Flight::request();
+
+        // Récupérer les données du formulaire
+        $input = [
+            'nom' => $req->data->nom ?? '',
+            'prenom' => $req->data->prenom ?? '',
+            'email' => $req->data->email ?? '',
+            'adresse' => $req->data->adresse ?? '',
+            'password' => $req->data->password ?? '',
+            'confirm_password' => $req->data->confirm_password ?? ''
+        ];
+
+        // Valider les données
+        $res = Validator::validateRegister($input, $repo);
+
+        if ($res['ok']) {
+
+            // Préparer l'adresse facultative
+            $adresse = $res['values']['adresse'] !== ''
+                ? $res['values']['adresse']
+                : null;
+
+            // Créer le nouvel utilisateur
+            $service->register(
+                $res['values']['nom'],
+                $res['values']['prenom'],
+                $res['values']['email'],
+                (string) $input['password'],
+                $adresse
+            );
+
+            // Réafficher le formulaire après inscription
+            Flight::render('auth/register', [
+                'values' => [
+                    'nom' => '',
+                    'prenom' => '',
+                    'email' => '',
+                    'adresse' => ''
+                ],
+                'errors' => [
+                    'nom' => '',
+                    'prenom' => '',
+                    'email' => '',
+                    'adresse' => '',
+                    'password' => '',
+                    'confirm_password' => ''
+                ],
+                'success' => true
+            ]);
+
+            return;
+        }
+
+        // Réafficher le formulaire avec les erreurs
+        Flight::render('auth/register', [
+            'values' => $res['values'],
+            'errors' => $res['errors'],
+            'success' => false
+        ]);
+    }
 }
