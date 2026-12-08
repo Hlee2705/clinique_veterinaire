@@ -9,7 +9,8 @@ BEGIN TRANSACTION;
 INSERT INTO role (id, libelle) VALUES
 (1, 'user'),
 (2, 'gestionnaire'),
-(3, 'admin');
+(3, 'admin'),
+(4, 'client');
 
 
 -- =========================================

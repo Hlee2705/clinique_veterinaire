@@ -25,7 +25,7 @@
 | --- | ---------------------------------------------------- | ------- | ----------- |
 | 1   | Organisation du binôme                               | Terminé | 07/12/26    |
 | 2   | Environnement installé                               | Terminé | 07/12/26    |
-| 3   | Premier « Hello » avec Flight                        | En cours| 07/12/26    |
+| 3   | Premier « Hello » avec Flight                        | Terminé | 08/12/26    |
 | 4   | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26    |
 | 5   | Modèle de données et base SQLite                     | En cours| 08/12/26    |
 | 6   | Première entité de bout en bout (clients)            | À faire | …           |
@@ -66,7 +66,7 @@
 ## Étape 3 : Premier « Hello » avec Flight
 
 - [x] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
+- [x] Une première route répond dans le navigateur
 - [x] Choix de départ : squelette / ~~minimal~~ (barrer la mention inutile)
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 

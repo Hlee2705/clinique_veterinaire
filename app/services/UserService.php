@@ -61,12 +61,12 @@ class UserService
             );
         }
 
-        // Récupérer le rôle user
-        $idRole = $this->userRepository->findRoleIdByLabel('user');
+        // Récupérer le rôle client
+        $idRole = $this->userRepository->findRoleIdByLabel('client');
 
         if ($idRole === false) {
             throw new RuntimeException(
-                "Le rôle user n'existe pas dans la base de données."
+                "Le rôle client n'existe pas dans la base de données."
             );
         }
 
