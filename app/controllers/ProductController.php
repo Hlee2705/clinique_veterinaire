@@ -31,7 +31,8 @@ class ProductController
 
     public function getListByCategorie($id)
     {
-        $products = $this->productService->findAllJoinCategorieByIdCategorie($id);
+        $data['id_categorie'] = $id;
+        $products = $this->productService->findAllJoinCategorieByIdCategorie($data);
         $categories = $this->categorieService->findAll();
 
         Flight::render('product/list', [
