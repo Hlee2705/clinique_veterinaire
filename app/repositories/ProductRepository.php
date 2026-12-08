@@ -11,7 +11,7 @@ class ProductRepository {
     }
 
     public function findByCategorie($data): array {
-        $sql = "SELECT * FROM product WHERE id_categorie = ?";
+        $sql = "SELECT * FROM produit WHERE id_categorie = ?";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute([$data['id_categorie']]);
     
