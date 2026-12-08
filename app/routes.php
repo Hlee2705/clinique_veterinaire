@@ -16,3 +16,4 @@ Flight::route('POST /api/validate/register', ['AuthController', 'validateRegiste
 
 // Products
 Flight::route('GET /products', ['productController', 'getList']);
+Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
