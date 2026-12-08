@@ -20,4 +20,14 @@ class ProductService
     {
         return $this->repo->findByCategorie($data);
     }
+
+    public function findAllJoinCategorie()
+    {
+        return $this->repo->findAllJoinCategorie();
+    }
+
+    public function findAllJoinCategorieByIdCategorie($data)
+    {
+        return $this->repo->findAllJoinCategorieByIdCategorie($data);
+    }
 }
