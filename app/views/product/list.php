@@ -21,6 +21,13 @@
         <section>
             <h2>Liste des produits</h2>
 
+            <ul>
+                <li><a href="#">Tous</a></li>
+                <?php foreach($categories as $categorie) { ?>
+                <li><a href="#"><?= $categorie['libelle'] ?></a></li>
+                <?php } ?>
+            </ul>
+
             <table>
                 <thead>
                     <tr>
