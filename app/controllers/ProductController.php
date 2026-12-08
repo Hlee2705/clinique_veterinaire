@@ -13,7 +13,7 @@ class ProductController
 
     public function index()
     {
-        $products = $this->productService->findAll();
+        $products = $this->productService->findAllJoinCategorie();
 
         Flight::render('product/list', [
             'products' => $products
