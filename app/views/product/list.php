@@ -24,7 +24,6 @@
             <table>
                 <thead>
                     <tr>
-                        <th>ID</th>
                         <th>Nom du produit</th>
                         <th>Catégorie</th>
                         <th>Prix</th>
@@ -33,49 +32,17 @@
                 </thead>
 
                 <tbody>
+                    <?php foreach ($products as $product) { ?>
                     <tr>
-                        <td>1</td>
-                        <td>Ordinateur portable</td>
-                        <td>Informatique</td>
-                        <td>2 500 000 Ar</td>
+                        <td><?= $product['nom_produit'] ?></td>
+                        <td><?= $product['id_categorie'] ?></td>
+                        <td><?= $product['prix'] ?></td>
                         <td>
                             <a href="modifier.php?id=1">Modifier</a>
                             <a href="supprimer.php?id=1">Supprimer</a>
                         </td>
                     </tr>
-
-                    <tr>
-                        <td>2</td>
-                        <td>Souris sans fil</td>
-                        <td>Accessoires</td>
-                        <td>45 000 Ar</td>
-                        <td>
-                            <a href="modifier.php?id=2">Modifier</a>
-                            <a href="supprimer.php?id=2">Supprimer</a>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>3</td>
-                        <td>Clavier mécanique</td>
-                        <td>Accessoires</td>
-                        <td>120 000 Ar</td>
-                        <td>
-                            <a href="modifier.php?id=3">Modifier</a>
-                            <a href="supprimer.php?id=3">Supprimer</a>
-                        </td>
-                    </tr>
-
-                    <tr>
-                        <td>4</td>
-                        <td>Écran 24 pouces</td>
-                        <td>Informatique</td>
-                        <td>650 000 Ar</td>
-                        <td>
-                            <a href="modifier.php?id=4">Modifier</a>
-                            <a href="supprimer.php?id=4">Supprimer</a>
-                        </td>
-                    </tr>
+                    <?php } ?>
                 </tbody>
             </table>
         </section>
