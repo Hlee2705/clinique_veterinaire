@@ -15,4 +15,4 @@ Flight::route('POST /register', ['AuthController', 'postRegister']);
 Flight::route('POST /api/validate/register', ['AuthController', 'validateRegisterAjax']);
 
 // Products
-Flight::route('GET /products', ['productController', 'index']);
+Flight::route('GET /products', ['productController', 'getList']);

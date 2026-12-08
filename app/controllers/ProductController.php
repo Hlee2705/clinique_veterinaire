@@ -18,7 +18,7 @@ class ProductController
         $this->categorieService = $categorieService ?? new CategorieService();
     }
 
-    public function index()
+    public function getList()
     {
         $products = $this->productService->findAllJoinCategorie();
         $categories = $this->categorieService->findAll();
