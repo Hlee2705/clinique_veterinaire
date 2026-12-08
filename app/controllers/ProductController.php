@@ -28,4 +28,15 @@ class ProductController
             'categories' => $categories
         ]);
     }
+
+    public function getListByCategorie($id)
+    {
+        $products = $this->productService->findAllJoinCategorieByIdCategorie($id);
+        $categories = $this->categorieService->findAll();
+
+        Flight::render('product/list', [
+            'products' => $products,
+            'categories' => $categories
+        ]);
+    }
 }
