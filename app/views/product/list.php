@@ -35,7 +35,7 @@
                     <?php foreach ($products as $product) { ?>
                     <tr>
                         <td><?= $product['nom_produit'] ?></td>
-                        <td><?= $product['id_categorie'] ?></td>
+                        <td><?= $product['categorie'] ?></td>
                         <td><?= $product['prix'] ?></td>
                         <td>
                             <a href="modifier.php?id=1">Modifier</a>
