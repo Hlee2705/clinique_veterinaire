@@ -15,7 +15,7 @@ class ProductController
     {
         $products = $this->productService->findAll();
 
-        Flight::render('products/list', [
+        Flight::render('product/list', [
             'products' => $products
         ]);
     }
