@@ -1,0 +1,180 @@
+<?php
+
+class CommandeController
+{
+    private CommandeService $commandeService;
+    private ClientService $clientService;
+
+    public function __construct()
+    {
+        $pdo = Flight::db();
+
+        $commandeRepository = new CommandeRepository($pdo);
+        $clientRepository = new ClientRepository($pdo);
+
+        $this->commandeService = new CommandeService(
+            $commandeRepository,
+            $clientRepository
+        );
+
+        $this->clientService = new ClientService($clientRepository);
+    }
+
+    public function showList(): void
+    {
+        $recherche = trim($_GET['recherche'] ?? '');
+
+        $dateDebut = trim($_GET['date_debut'] ?? '');
+        $dateFin = trim($_GET['date_fin'] ?? '');
+
+        $dateDebut = $this->isValidDate($dateDebut) ? $dateDebut : '';
+        $dateFin = $this->isValidDate($dateFin) ? $dateFin : '';
+
+        if (
+            $dateDebut !== ''
+            && $dateFin !== ''
+            && $dateDebut > $dateFin
+        ) {
+            $dateDebut = '';
+            $dateFin = '';
+        }
+
+        $page = filter_var(
+            $_GET['page'] ?? 1,
+            FILTER_VALIDATE_INT
+        );
+
+        $page = ($page !== false && $page > 0) ? $page : 1;
+
+        $resultat = $this->commandeService->searchCommandes(
+            $recherche,
+            $dateDebut,
+            $dateFin,
+            $page,
+            10
+        );
+
+        Flight::render('commande/index', [
+            'commandes' => $resultat['commandes'],
+            'total' => $resultat['total'],
+            'page' => $resultat['page'],
+            'totalPages' => $resultat['totalPages'],
+            'recherche' => $recherche,
+            'dateDebut' => $dateDebut,
+            'dateFin' => $dateFin
+        ]);
+    }
+
+    public function showCreate(): void
+    {
+        $clients = $this->clientService->getAllClients();
+        $catalogue = $this->commandeService->getCatalog();
+
+        $_SESSION['commande_token'] = bin2hex(random_bytes(32));
+
+        Flight::render('commande/create', [
+            'clients' => $clients,
+            'animaux' => [],
+            'catalogue' => $catalogue,
+            'values' => [
+                'id_utilisateur' => '',
+                'id_animal' => '',
+                'date' => date('Y-m-d\TH:i'),
+                'lignes' => [
+                    [
+                        'id_produit' => '',
+                        'quantite' => 1,
+                        'prix' => ''
+                    ]
+                ]
+            ],
+            'errors' => [],
+            'token' => $_SESSION['commande_token']
+        ]);
+    }
+
+    public function postCreate(): void
+    {
+        $token = $_POST['submission_token'] ?? '';
+
+        // Vérifier le jeton anti-double soumission.
+        if (
+            empty($_SESSION['commande_token'])
+            || !is_string($token)
+            || !hash_equals($_SESSION['commande_token'], $token)
+        ) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
+        unset($_SESSION['commande_token']);
+
+        $input = [
+            'id_utilisateur' => $_POST['id_utilisateur'] ?? '',
+            'id_animal' => $_POST['id_animal'] ?? '',
+            'date' => $_POST['date'] ?? '',
+            'lignes' => $_POST['lignes'] ?? []
+        ];
+
+        $resultat = $this->commandeService->createCommande($input);
+
+        if ($resultat['ok']) {
+            Flight::redirect('/commandes');
+            return;
+        }
+
+        $clients = $this->clientService->getAllClients();
+        $catalogue = $this->commandeService->getCatalog();
+
+        $idClient = filter_var(
+            $input['id_utilisateur'],
+            FILTER_VALIDATE_INT
+        );
+
+        $animaux = (
+            $idClient !== false
+            && $idClient > 0
+        )
+            ? $this->clientService->getAnimalsByClient($idClient)
+            : [];
+
+        $_SESSION['commande_token'] = bin2hex(random_bytes(32));
+
+        Flight::render('commande/create', [
+            'clients' => $clients,
+            'animaux' => $animaux,
+            'catalogue' => $catalogue,
+            'values' => $resultat['values'],
+            'errors' => $resultat['errors'],
+            'token' => $_SESSION['commande_token']
+        ]);
+    }
+
+    public function getAnimalsByClient(int $id): void
+    {
+        if ($id <= 0 || !$this->clientService->getClientById($id)) {
+            Flight::response()->status(404);
+            Flight::json([
+                'error' => 'Client introuvable.'
+            ]);
+            return;
+        }
+
+        $animaux = $this->clientService->getAnimalsByClient($id);
+
+        Flight::json($animaux);
+    }
+
+    private function isValidDate(string $date): bool
+    {
+        if ($date === '') {
+            return false;
+        }
+
+        $dateObj = DateTime::createFromFormat('!Y-m-d', $date);
+
+        return $dateObj !== false
+            && $dateObj->format('Y-m-d') === $date;
+    }
+}
