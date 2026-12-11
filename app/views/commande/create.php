@@ -7,6 +7,10 @@ function hCommandeCreate($value): string
 
 $valeursLignes = $values['lignes'] ?? [];
 
+$ligneErrors = is_array($errors['lignes'] ?? null)
+    ? $errors['lignes']
+    : [];
+
 if (empty($valeursLignes)) {
     $valeursLignes = [
         [
@@ -252,9 +256,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
                                 </select>
 
-                                <?php if (!empty($errors['lignes'][$index]['id_produit'])): ?>
+                                )): ?>
                                     <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($errors['lignes'][$index]['id_produit']) ?>
+                                        ) ?>
                                     </div>
                                 <?php endif; ?>
 
@@ -373,28 +377,27 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
         /**
          * Créer les options du catalogue.
          */
-        function createProductOptions() {
+        function createProductOptions(select) {
 
-            let options = '<option value="">Sélectionner un produit ou service</option>';
+            const placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.textContent = 'Sélectionner un produit ou service';
 
-            catalogue.forEach(function(produit) {
+            select.appendChild(placeholder);
 
-                const nom = String(produit.nom);
-                const categorie = String(produit.categorie);
-                const nature = String(produit.nature);
+            catalogue.forEach(function (produit) {
 
-                options += `
-                <option
-                    value="${produit.id}"
-                    data-prix="${produit.prix}"
-                >
-                    [${nature} - ${categorie}]
-                    ${nom} (${Number(produit.prix).toFixed(2)})
-                </option>
-            `;
+                const option = document.createElement('option');
+
+                option.value = produit.id;
+                option.dataset.prix = produit.prix;
+
+                option.textContent =
+                    `[${produit.nature} - ${produit.categorie}] ` +
+                    `${produit.nom} (${Number(produit.prix).toFixed(2)})`;
+
+                select.appendChild(option);
             });
-
-            return options;
         }
 
         /**
@@ -407,74 +410,63 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             row.className = 'row g-3 align-items-end prescription-row mb-3';
 
             row.innerHTML = `
-            <div class="col-md-5">
+                <div class="col-md-5">
+                    <label class="form-label">
+                        Produit ou service <span class="text-danger">*</span>
+                    </label>
+                    <select
+                        name="lignes[${index}][id_produit]"
+                        class="form-select produit-select"
+                        required
+                    ></select>
+                </div>
 
-                <label class="form-label">
-                    Produit ou service <span class="text-danger">*</span>
-                </label>
+                <div class="col-md-2">
+                    <label class="form-label">
+                        Quantité <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        name="lignes[${index}][quantite]"
+                        class="form-control"
+                        value="1"
+                        min="1"
+                        max="9999"
+                        step="1"
+                        required
+                    >
+                </div>
 
-                <select
-                    name="lignes[${index}][id_produit]"
-                    class="form-select produit-select"
-                    required
-                >
-                    ${createProductOptions()}
-                </select>
+                <div class="col-md-3">
+                    <label class="form-label">Prix unitaire</label>
+                    <input
+                        type="number"
+                        name="lignes[${index}][prix]"
+                        class="form-control"
+                        placeholder="Prix du catalogue si vide"
+                        min="0"
+                        max="999999999.99"
+                        step="0.01"
+                    >
+                </div>
 
-            </div>
+                <div class="col-md-2">
+                    <button
+                        type="button"
+                        class="btn btn-outline-danger removeLine w-100"
+                    >
+                        Supprimer
+                    </button>
+                </div>
+            `;
 
-            <div class="col-md-2">
+            const select = row.querySelector('.produit-select');
 
-                <label class="form-label">
-                    Quantité <span class="text-danger">*</span>
-                </label>
-
-                <input
-                    type="number"
-                    name="lignes[${index}][quantite]"
-                    class="form-control"
-                    value="1"
-                    min="1"
-                    max="9999"
-                    step="1"
-                    required
-                >
-
-            </div>
-
-            <div class="col-md-3">
-
-                <label class="form-label">
-                    Prix unitaire
-                </label>
-
-                <input
-                    type="number"
-                    name="lignes[${index}][prix]"
-                    class="form-control"
-                    placeholder="Prix du catalogue si vide"
-                    min="0"
-                    max="999999999.99"
-                    step="0.01"
-                >
-
-            </div>
-
-            <div class="col-md-2">
-
-                <button
-                    type="button"
-                    class="btn btn-outline-danger removeLine w-100"
-                >
-                    Supprimer
-                </button>
-
-            </div>
-        `;
+            createProductOptions(select);
 
             lignesContainer.appendChild(row);
 
-            index++;
+            index++;    
         }
 
         /**
