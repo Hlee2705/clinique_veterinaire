@@ -256,9 +256,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
                                 </select>
 
-                                )): ?>
+                                <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
                                     <div class="text-danger small mt-1">
-                                        ) ?>
+                                        <?= hCommandeCreate($ligneErrors[$index]['id_produit']) ?>
                                     </div>
                                 <?php endif; ?>
 
@@ -385,7 +385,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
             select.appendChild(placeholder);
 
-            catalogue.forEach(function (produit) {
+            catalogue.forEach(function(produit) {
 
                 const option = document.createElement('option');
 
@@ -466,7 +466,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
             lignesContainer.appendChild(row);
 
-            index++;    
+            index++;
         }
 
         /**
