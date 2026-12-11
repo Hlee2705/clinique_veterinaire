@@ -114,6 +114,36 @@ INSERT INTO produit (id, nom_produit, id_categorie, prix) VALUES
 (4, 'Jouet pour animaux', 4, 8.00),
 (5, 'Friandises pour chat', 1, 6.00);
 
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Consultation générale',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Consultation'
+AND n.libelle = 'Service';
+
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Vaccination standard',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Vaccination'
+AND n.libelle = 'Service';
+
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Toilettage',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Toilettage'
+AND n.libelle = 'Service';
+
 
 -- =========================================
 -- 10. COMMANDES
