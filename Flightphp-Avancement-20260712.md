@@ -27,9 +27,9 @@
 | 2   | Environnement installé                               | Terminé | 07/12/26    |
 | 3   | Premier « Hello » avec Flight                        | Terminé | 08/12/26    |
 | 4   | Cahier des charges lu et note de recherche commencée | Terminé | 08/12/26    |
-| 5   | Modèle de données et base SQLite                     | En cours| 08/12/26    |
-| 6   | Première entité de bout en bout (clients)            | À faire | …           |
-| 7   | Authentification et rôles                            | À faire | …           |
+| 5   | Modèle de données et base SQLite                     | Terminé | 08/12/26    |
+| 6   | Première entité de bout en bout (clients)            | En cours| 08/12/26    |
+| 7   | Authentification et rôles                            | En cours| 08/12/26    |
 | 8   | Maquettes et retours visuels                         | À faire | …           |
 | 9   | Jalon de fin de séance                               | À faire | …           |
 
@@ -71,8 +71,9 @@
 - [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
-
-…
+- Le navigateur envoie une requête HTTP au serveur web lorsqu'un utilisateur accede à une URL de l'application.
+- Le serveur execute index.php , qui charge FlightPHP et le fichier bootstrap.php. Flight analyse ensuite la requete et recherche la route correspondante dans routes.php.
+- La route declenche le contreleur ou la fonction associee, qui traite la demande et renvoie une reponse HTTP (page HTML, redirection ou données) au navigateur.
 
 ---
 
@@ -85,8 +86,6 @@
 **Droits par rôle :**
 
 Voici le tableau **Droits par rôle** complété à partir de l'ensemble de vos tableaux de fonctionnalités :
-
-**Droits par rôle :**
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 | --- | --- | --- | --- | --- |
@@ -166,8 +165,27 @@ Voici le tableau **Droits par rôle** complété à partir de l'ensemble de vos 
 - [x] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+- les entités retenues : 
+    - role : definir les roles
+    - utilisateur : pour stocker les informations de connexion des utilisateurs
+    - utilisateur_info : pour stocker les infos personnelles 
+    - animal : pour stocker les infos sur les animaux 
+    - espece : pour definir les especes
+    - race : pour definir les races 
+    - propriete : associer des animaux à des proprietaires
+    - categorie : pour classer les produits
+    - produit : pour stocker les produits 
+    - commande : pour enregistrer les commandes
+    - ligne_commande : details d'une commande
 
-…
+- Clés :
+    - chaque table possede un identifiant unique/ une clé primaire.
+    - les clés etrangeres pour assurer la relation entre les tables.
+
+- Contraintes : 
+    - foreign key : pour les cles etrangeres
+    - check : pour conditionner la valeur de la quantite dans ligne_commande
+    - unique 
 
 **Difficultés rencontrées :** syntaxe pour la classe de connexion PDO
 
@@ -177,7 +195,7 @@ Voici le tableau **Droits par rôle** complété à partir de l'ensemble de vos 
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
+| Liste | [x] | 08/12/26 | ETU 2 |
 | Pagination | [ ] | … | … |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
@@ -220,12 +238,12 @@ Voici le tableau **Droits par rôle** complété à partir de l'ensemble de vos 
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [x] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit : […](https://github.com/Hlee2705/clinique_veterinaire/commit/5fe0131b74210083fd88d11ce0db35ed857df717)**
 
 ---
 
@@ -241,19 +259,26 @@ Une ligne par séance de travail.
 
 ## Répartition globale du travail
 
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+- ETU 1 
+    - Authentification et utilisateurs  Inscription, Connexion, Déconnexion, Consulter son profil, Modifier son profil, Modifier son mot de passe, Consulter la liste des utilisateurs, Consulter le détail d'un utilisateur, Créer un utilisateur, Modifier un utilisateur, Supprimer un utilisateur, Attribuer ou modifier un rôle.
+    - Gestion des animaux  Consulter la liste des animaux, Rechercher un animal, Filtrer par espèce et race, Consulter la fiche d'un animal, Ajouter un animal, Modifier un animal, Supprimer un animal, Associer un animal à un propriétaire.
+    - Gestion des espèces et des races  Consulter les espèces, Consulter les races, Ajouter une espèce, Modifier une espèce, Supprimer une espèce, Ajouter une race, Modifier une race, Supprimer une race. |
+- ETU 2
+    - Gestion des catégories de produits  Consulter les catégories, Ajouter une catégorie, Modifier une catégorie, Supprimer une catégorie.
+    - Gestion des produits  Consulter la liste des produits, Rechercher un produit, Filtrer par catégorie, Consulter le détail d'un produit, Ajouter un produit, Modifier un produit, Supprimer un produit.
+    - Gestion des commandes  Consulter la liste des commandes, Rechercher une commande, Filtrer par date, Consulter le détail d'une commande, Créer une commande, Modifier une commande, Supprimer une commande, Ajouter des produits à une commande, Calculer automatiquement le total, Consulter les commandes d'un animal.
 
+- Fonctionnalités communes :
+Page d'accueil, Navigation adaptée au rôle, Page 404, Messages de succès et d'erreur, Indicateurs de chargement, Gestion des listes vides, Tableau de bord, Statistiques générales.
 ---
 
 ## Bilan du binôme
 
 **Points réussis :** …
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** la gestion du temps
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** 
 
-**Points à reprendre avec l'enseignant :** …
+
+**Points à reprendre avec l'enseignant :**
