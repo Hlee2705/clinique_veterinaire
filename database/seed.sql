@@ -87,12 +87,20 @@ INSERT INTO propriete (id, id_utilisateur, id_animal) VALUES
 -- =========================================
 -- 8. CATÉGORIES
 -- =========================================
+INSERT INTO nature (id, libelle) VALUES
+(1, 'Produit'),
+(2, 'Service');
 
-INSERT INTO categorie (id, libelle) VALUES
-(1, 'Alimentation'),
-(2, 'Hygiène'),
-(3, 'Médicaments'),
-(4, 'Accessoires');
+INSERT INTO categorie (id, libelle, id_nature) VALUES
+(1, 'Alimentation', 1),
+(2, 'Hygiène', 1),
+(3, 'Médicaments', 1),
+(4, 'Accessoires', 1);
+
+INSERT INTO categorie (libelle, id_nature) VALUES
+('Consultation', 2),
+('Vaccination', 2),
+('Toilettage', 2);
 
 
 -- =========================================

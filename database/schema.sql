@@ -67,7 +67,9 @@ CREATE TABLE propriete (
 -- Catégories
 CREATE TABLE categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    libelle TEXT NOT NULL UNIQUE
+    libelle TEXT NOT NULL,
+    id_nature INTEGER NOT NULL,
+    FOREIGN KEY (id_nature) REFERENCES nature(id)
 );
 
 -- Produits
@@ -102,4 +104,9 @@ CREATE TABLE ligne_commande (
 
     FOREIGN KEY (id_commande) REFERENCES commande(id),
     FOREIGN KEY (id_produit) REFERENCES produit(id)
+);
+
+CREATE TABLE nature (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
 );
