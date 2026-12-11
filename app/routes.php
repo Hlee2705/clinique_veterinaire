@@ -12,6 +12,8 @@ require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/CategorieRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/repositories/AnimalRepository.php';
+require_once __DIR__ . '/repositories/ClientRepository.php';
+require_once __DIR__ . '/repositories/CommandeRepository.php';
 
 // Services
 require_once __DIR__ . '/services/Validator.php';
@@ -21,12 +23,15 @@ require_once __DIR__ . '/services/CategorieService.php';
 require_once __DIR__ . '/services/ProductService.php';
 require_once __DIR__ . '/services/Authorization.php';
 require_once __DIR__ . '/services/Csrf.php';
+require_once __DIR__ . '/services/ClientService.php';
+require_once __DIR__ . '/services/CommandeService.php';
 
 // Controllers
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/AnimalController.php';
+require_once __DIR__ . '/controllers/CommandeController.php';
 
 
 // ============================================
@@ -36,6 +41,8 @@ require_once __DIR__ . '/controllers/AnimalController.php';
 $productController = new ProductController();
 
 $animalController = new AnimalController();
+
+$commandeController = new CommandeController();
 
 
 // ============================================
@@ -154,3 +161,31 @@ Flight::route('GET /animals', function () use ($animalController) {
 
     $animalController->showAnimals();
 });
+
+// ============================================
+// ROUTES COMMANDES / CONSULTATIONS
+// ============================================
+
+// Liste des consultations.
+Flight::route(
+    'GET /commandes',
+    ['commandeController', 'showList']
+);
+
+// Formulaire de nouvelle consultation.
+Flight::route(
+    'GET /commandes/nouvelle',
+    ['commandeController', 'showCreate']
+);
+
+// Enregistrement d'une consultation.
+Flight::route(
+    'POST /commandes/nouvelle',
+    ['commandeController', 'postCreate']
+);
+
+// Récupération AJAX des animaux d'un client.
+Flight::route(
+    'GET /api/clients/@id/animaux',
+    ['commandeController', 'getAnimalsByClient']
+);
