@@ -13,6 +13,7 @@ require_once __DIR__ . '/services/AuthService.php';
 // Charger les contrôleurs
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/ProfileController.php';
 
 // charger la classe Authorization
 require_once __DIR__ . '/services/Authorization.php';
@@ -67,6 +68,40 @@ Flight::route(
     ['AuthController', 'postLogin']
 );
 require_once __DIR__ . '/controllers/ProductController.php';
+
+// Profil utilisateur
+Flight::route('GET /profil', function () {
+
+    // Vérifier que l'utilisateur est connecté
+    if (!Authorization::requireAuthentication()) {
+        return;
+    }
+
+    // Afficher le profil
+    ProfileController::showProfile();
+});
+
+// Afficher le formulaire de modification du profil
+Flight::route('GET /profil/modifier', function () {
+
+    if (!Authorization::requireAuthentication()) {
+        return;
+    }
+
+    ProfileController::showEditForm();
+});
+
+// Traiter la modification du profil
+Flight::route('POST /profil/modifier', function () {
+
+    // Vérifier que l'utilisateur est connecté
+    if (!Authorization::requireAuthentication()) {
+        return;
+    }
+
+    // Traiter les modifications
+    ProfileController::postEditProfile();
+});
 
 // Products
 Flight::route('GET /products', ['productController', 'getList']);

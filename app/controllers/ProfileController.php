@@ -1,0 +1,156 @@
+<?php
+
+class ProfileController
+{
+    /**
+     * Afficher le profil de l'utilisateur connecté.
+     */
+    public static function showProfile()
+    {
+        // Récupérer l'identifiant de l'utilisateur connecté
+        $idUtilisateur = $_SESSION['user']['id'];
+
+        // Initialiser le repository
+        $pdo = Flight::db();
+        $repo = new UserRepository($pdo);
+
+        // Récupérer les informations de l'utilisateur
+        $user = $repo->findById($idUtilisateur);
+
+        // Vérifier que l'utilisateur existe
+        if (!$user) {
+            Flight::response()->status(404);
+            echo "Profil introuvable.";
+            return;
+        }
+
+        // Afficher la page du profil
+        Flight::render('profile/show', [
+            'user' => $user
+        ]);
+    }
+
+    /**
+     * Afficher le formulaire de modification du profil.
+     */
+    public static function showEditForm()
+    {
+        // Récupérer l'identifiant de l'utilisateur connecté
+        $idUtilisateur = $_SESSION['user']['id'];
+
+        // Initialiser le repository
+        $pdo = Flight::db();
+        $repo = new UserRepository($pdo);
+
+        // Récupérer les informations de l'utilisateur
+        $user = $repo->findById($idUtilisateur);
+
+        if (!$user) {
+            Flight::response()->status(404);
+            echo "Profil introuvable.";
+            return;
+        }
+
+        // Afficher le formulaire
+        Flight::render('profile/edit', [
+            'values' => [
+                'nom' => $user['nom'],
+                'prenom' => $user['prenom'],
+                'email' => $user['email'],
+                'adresse' => $user['adresse'] ?? ''
+            ],
+            'errors' => [
+                'nom' => '',
+                'prenom' => '',
+                'email' => '',
+                'adresse' => ''
+            ]
+        ]);
+    }
+
+    /**
+     * Traiter la modification du profil.
+     */
+    public static function postEditProfile()
+    {
+        // Vérifier le jeton CSRF
+        $token = Flight::request()->data->csrf_token ?? null;
+
+        if (!Csrf::verifyToken($token)) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
+        // Récupérer l'identifiant depuis la session
+        $idUtilisateur = $_SESSION['user']['id'];
+
+        // Initialiser le repository
+        $pdo = Flight::db();
+        $repo = new UserRepository($pdo);
+
+        // Récupérer les données du formulaire
+        $req = Flight::request();
+
+        $input = [
+            'nom' => $req->data->nom ?? '',
+            'prenom' => $req->data->prenom ?? '',
+            'email' => $req->data->email ?? '',
+            'adresse' => $req->data->adresse ?? ''
+        ];
+
+        // Valider les données
+        $res = Validator::validateProfile(
+            $input,
+            $repo,
+            $idUtilisateur
+        );
+
+        // Si les données sont invalides
+        if (!$res['ok']) {
+            Flight::render('profile/edit', [
+                'values' => $res['values'],
+                'errors' => $res['errors']
+            ]);
+            return;
+        }
+
+        // Préparer l'adresse facultative
+        $adresse = $res['values']['adresse'] !== ''
+            ? $res['values']['adresse']
+            : null;
+
+        try {
+            // Enregistrer les modifications
+            $repo->update(
+                $idUtilisateur,
+                $res['values']['nom'],
+                $res['values']['prenom'],
+                $res['values']['email'],
+                $adresse
+            );
+
+            // Actualiser les informations de la session
+            $_SESSION['user']['nom'] = $res['values']['nom'];
+            $_SESSION['user']['prenom'] = $res['values']['prenom'];
+            $_SESSION['user']['email'] = $res['values']['email'];
+
+            // Rediriger vers le profil
+            Flight::redirect('/profil');
+            return;
+        } catch (PDOException $e) {
+            // En cas d'erreur liée à la base de données
+            Flight::response()->status(500);
+
+            Flight::render('profile/edit', [
+                'values' => $res['values'],
+                'errors' => [
+                    'nom' => '',
+                    'prenom' => '',
+                    'email' => "Une erreur est survenue lors de l'enregistrement.",
+                    'adresse' => ''
+                ]
+            ]);
+        }
+    }
+}

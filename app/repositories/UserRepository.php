@@ -25,6 +25,32 @@ class UserRepository
   }
 
   /**
+   * Vérifier si un autre utilisateur utilise déjà cette adresse email.
+   */
+  public function emailExistsForAnotherUser(
+    string $email,
+    int $idUtilisateur
+  ): bool {
+
+    $sql = "
+        SELECT 1
+        FROM utilisateur
+        WHERE email = :email
+        AND id != :id
+        LIMIT 1
+    ";
+
+    $stmt = $this->pdo->prepare($sql);
+
+    $stmt->execute([
+      'email' => $email,
+      'id' => $idUtilisateur
+    ]);
+
+    return (bool) $stmt->fetchColumn();
+  }
+
+  /**
    * Rechercher un utilisateur par son adresse email.
    */
   public function findByEmail(string $email): array|false
