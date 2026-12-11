@@ -38,8 +38,23 @@ class ProductRepository
         $sql = "SELECT p.*, c.libelle as categorie FROM produit p JOIN Categorie c ON p.id_categorie = c.id
             WHERE id_categorie = ?";
         $stmt = $this->pdo->prepare($sql);
+
         $stmt->execute([$data['id_categorie']]);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function save(array $data): bool
+    {
+        $sql = "INSERT INTO produit (nom_produit, id_categorie, prix)
+            VALUES (?, ?, ?)";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            $data['nom_produit'],
+            $data['id_categorie'],
+            $data['prix']
+        ]);
     }
 }

@@ -30,4 +30,8 @@ class ProductService
     {
         return $this->repo->findAllJoinCategorieByIdCategorie($data);
     }
+
+    public function save($data) {
+        return $this->repo->save($data);
+    }
 }
