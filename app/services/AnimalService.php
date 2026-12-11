@@ -1,0 +1,251 @@
+<?php
+
+class AnimalService
+{
+    private AnimalRepository $animalRepository;
+
+    public function __construct(AnimalRepository $animalRepository)
+    {
+        $this->animalRepository = $animalRepository;
+    }
+
+    /**
+     * Récupérer tous les animaux.
+     */
+    public function getAllAnimals(): array
+    {
+        return $this->animalRepository->findAll();
+    }
+
+    /**
+     * Rechercher et filtrer les animaux.
+     */
+    public function searchAnimals(
+        string $recherche = '',
+        ?int $idEspece = null,
+        ?int $idRace = null
+    ): array {
+        return $this->animalRepository->findWithFilters(
+            $recherche,
+            $idEspece,
+            $idRace
+        );
+    }
+
+    /**
+     * Récupérer un animal par son identifiant.
+     */
+    public function getAnimalById(int $id): array|false
+    {
+        return $this->animalRepository->findById($id);
+    }
+
+    /**
+     * Récupérer les espèces disponibles.
+     */
+    public function getAllEspeces(): array
+    {
+        return $this->animalRepository->findAllEspeces();
+    }
+
+    /**
+     * Récupérer les races d'une espèce.
+     */
+    public function getRacesByEspece(int $idEspece): array
+    {
+        if ($idEspece <= 0) {
+            return [];
+        }
+
+        return $this->animalRepository->findRacesByEspece($idEspece);
+    }
+
+    /**
+     * Valider les informations d'un animal.
+     */
+    private function validateAnimal(array $input): array
+    {
+        $errors = [];
+
+        $nom = trim($input['nom'] ?? '');
+        $idRace = filter_var(
+            $input['id_race'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+        $dtn = trim($input['dtn'] ?? '');
+        $poids = $input['poids'] ?? null;
+
+        // Validation du nom
+        if ($nom === '') {
+            $errors['nom'] = "Le nom de l'animal est obligatoire.";
+        }
+
+        // Validation de la race
+        if ($idRace === false || $idRace <= 0) {
+            $errors['id_race'] = "Veuillez sélectionner une race valide.";
+        }
+
+        // Validation de la date de naissance
+        if ($dtn !== '') {
+            $date = DateTime::createFromFormat('!Y-m-d', $dtn);
+
+            if (!$date || $date->format('Y-m-d') !== $dtn) {
+                $errors['dtn'] = "La date de naissance est invalide.";
+            } elseif ($dtn > date('Y-m-d')) {
+                $errors['dtn'] = "La date de naissance ne peut pas être future.";
+            }
+        }
+
+        // Validation du poids
+        if (!is_numeric($poids) || (float) $poids <= 0) {
+            $errors['poids'] = "Le poids doit être un nombre supérieur à zéro.";
+        }
+
+        return [
+            'ok' => empty($errors),
+            'errors' => $errors,
+            'values' => [
+                'nom' => $nom,
+                'id_race' => $idRace,
+                'dtn' => $dtn !== '' ? $dtn : null,
+                'poids' => is_numeric($poids) ? (float) $poids : null
+            ]
+        ];
+    }
+
+    /**
+     * Ajouter un animal et l'associer à un propriétaire.
+     */
+    public function createAnimal(array $input, int $idUtilisateur): array
+    {
+        $validation = $this->validateAnimal($input);
+
+        if (!$validation['ok']) {
+            return $validation;
+        }
+
+        if ($idUtilisateur <= 0) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'id_utilisateur' => "Le propriétaire sélectionné est invalide."
+                ],
+                'values' => $validation['values']
+            ];
+        }
+
+        try {
+            $idAnimal = $this->animalRepository->create(
+                $validation['values']['nom'],
+                $validation['values']['id_race'],
+                $validation['values']['dtn'],
+                $validation['values']['poids'],
+                $idUtilisateur
+            );
+
+            return [
+                'ok' => true,
+                'id' => $idAnimal,
+                'errors' => [],
+                'values' => $validation['values']
+            ];
+
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de l'ajout de l'animal."
+                ],
+                'values' => $validation['values']
+            ];
+        }
+    }
+
+    /**
+     * Modifier un animal.
+     */
+    public function updateAnimal(int $id, array $input): array
+    {
+        if ($id <= 0 || !$this->animalRepository->findById($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "L'animal demandé n'existe pas."
+                ],
+                'values' => $input
+            ];
+        }
+
+        $validation = $this->validateAnimal($input);
+
+        if (!$validation['ok']) {
+            return $validation;
+        }
+
+        try {
+            $this->animalRepository->update(
+                $id,
+                $validation['values']['nom'],
+                $validation['values']['id_race'],
+                $validation['values']['dtn'],
+                $validation['values']['poids']
+            );
+
+            return [
+                'ok' => true,
+                'errors' => [],
+                'values' => $validation['values']
+            ];
+
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de la modification de l'animal."
+                ],
+                'values' => $validation['values']
+            ];
+        }
+    }
+
+    /**
+     * Supprimer un animal.
+     */
+    public function deleteAnimal(int $id): array
+    {
+        if ($id <= 0 || !$this->animalRepository->findById($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "L'animal demandé n'existe pas."
+                ]
+            ];
+        }
+
+        try {
+            $supprime = $this->animalRepository->delete($id);
+
+            return [
+                'ok' => $supprime,
+                'errors' => $supprime
+                    ? []
+                    : ['general' => "La suppression de l'animal a échoué."]
+            ];
+
+        } catch (RuntimeException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => $e->getMessage()
+                ]
+            ];
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de la suppression de l'animal."
+                ]
+            ];
+        }
+    }
+}

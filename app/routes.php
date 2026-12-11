@@ -11,6 +11,7 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/CategorieRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/repositories/AnimalRepository.php';
 
 // Services
 require_once __DIR__ . '/services/Validator.php';
@@ -25,6 +26,7 @@ require_once __DIR__ . '/services/Csrf.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
+require_once __DIR__ . '/controllers/AnimalController.php';
 
 
 // ============================================
@@ -32,6 +34,8 @@ require_once __DIR__ . '/controllers/ProductController.php';
 // ============================================
 
 $productController = new ProductController();
+
+$animalController = new AnimalController();
 
 
 // ============================================
@@ -141,4 +145,12 @@ Flight::route('GET /gestion', function () {
     }
 
     echo "Bienvenue dans l'espace de gestion.";
+});
+
+Flight::route('GET /animals', function () use ($animalController) {
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $animalController->showAnimals();
 });

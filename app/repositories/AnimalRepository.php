@@ -1,0 +1,290 @@
+<?php
+
+class AnimalRepository
+{
+    private PDO $pdo;
+
+    public function __construct(PDO $pdo)
+    {
+        $this->pdo = $pdo;
+    }
+
+    /**
+     * Récupérer tous les animaux avec leur race et leur espèce.
+     */
+    public function findAll(): array
+    {
+        $sql = "
+            SELECT
+                a.id,
+                a.nom,
+                a.dtn,
+                a.poids,
+                r.libelle AS race,
+                e.libelle AS espece
+            FROM animal a
+            INNER JOIN race r
+                ON a.id_race = r.id
+            INNER JOIN espece e
+                ON r.id_espece = e.id
+            ORDER BY a.id DESC
+        ";
+
+        $stmt = $this->pdo->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Récupérer toutes les espèces disponibles.
+     */
+    public function findAllEspeces(): array
+    {
+        $sql = "
+        SELECT id, libelle
+        FROM espece
+        ORDER BY libelle ASC
+    ";
+
+        $stmt = $this->pdo->query($sql);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Récupérer les races appartenant à une espèce.
+     */
+    public function findRacesByEspece(int $idEspece): array
+    {
+        $sql = "
+        SELECT id, libelle
+        FROM race
+        WHERE id_espece = :idEspece
+        ORDER BY libelle ASC
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'idEspece' => $idEspece
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Rechercher et filtrer les animaux.
+     */
+    public function findWithFilters(
+        string $recherche = '',
+        ?int $idEspece = null,
+        ?int $idRace = null
+    ): array {
+        $sql = "
+        SELECT
+            a.id,
+            a.nom,
+            a.dtn,
+            a.poids,
+            r.id AS id_race,
+            r.libelle AS race,
+            e.id AS id_espece,
+            e.libelle AS espece
+        FROM animal a
+        INNER JOIN race r
+            ON a.id_race = r.id
+        INNER JOIN espece e
+            ON r.id_espece = e.id
+        WHERE 1 = 1
+    ";
+
+        $parametres = [];
+
+        // Recherche par nom de l'animal
+        if ($recherche !== '') {
+            $sql .= " AND a.nom LIKE :recherche";
+            $parametres['recherche'] = '%' . $recherche . '%';
+        }
+
+        // Filtrer par espèce
+        if ($idEspece !== null) {
+            $sql .= " AND e.id = :idEspece";
+            $parametres['idEspece'] = $idEspece;
+        }
+
+        // Filtrer par race
+        if ($idRace !== null) {
+            $sql .= " AND r.id = :idRace";
+            $parametres['idRace'] = $idRace;
+        }
+
+        $sql .= " ORDER BY a.id DESC";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($parametres);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Récupérer un animal par son identifiant.
+     */
+    public function findById(int $id): array|false
+    {
+        $sql = "
+        SELECT
+            a.id,
+            a.nom,
+            a.dtn,
+            a.poids,
+            r.id AS id_race,
+            r.libelle AS race,
+            e.id AS id_espece,
+            e.libelle AS espece
+        FROM animal a
+        INNER JOIN race r ON a.id_race = r.id
+        INNER JOIN espece e ON r.id_espece = e.id
+        WHERE a.id = :id
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Ajouter un animal et l'associer à un propriétaire.
+     */
+    public function create(
+        string $nom,
+        int $idRace,
+        ?string $dtn,
+        float $poids,
+        int $idUtilisateur
+    ): int {
+        try {
+            $this->pdo->beginTransaction();
+
+            $sql = "
+            INSERT INTO animal (nom, id_race, dtn, poids)
+            VALUES (:nom, :idRace, :dtn, :poids)
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                'nom' => $nom,
+                'idRace' => $idRace,
+                'dtn' => $dtn,
+                'poids' => $poids
+            ]);
+
+            $idAnimal = (int) $this->pdo->lastInsertId();
+
+            $sql = "
+            INSERT INTO propriete (id_utilisateur, id_animal)
+            VALUES (:idUtilisateur, :idAnimal)
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                'idUtilisateur' => $idUtilisateur,
+                'idAnimal' => $idAnimal
+            ]);
+
+            $this->pdo->commit();
+
+            return $idAnimal;
+        } catch (PDOException $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Modifier les informations d'un animal.
+     */
+    public function update(
+        int $id,
+        string $nom,
+        int $idRace,
+        ?string $dtn,
+        float $poids
+    ): bool {
+        $sql = "
+        UPDATE animal
+        SET nom = :nom,
+            id_race = :idRace,
+            dtn = :dtn,
+            poids = :poids
+        WHERE id = :id
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            'id' => $id,
+            'nom' => $nom,
+            'idRace' => $idRace,
+            'dtn' => $dtn,
+            'poids' => $poids
+        ]);
+    }
+
+    /**
+     * Supprimer un animal.
+     */
+    public function delete(int $id): bool
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            // Vérifier si l'animal possède des commandes.
+            $sql = "
+            SELECT COUNT(*)
+            FROM commande
+            WHERE id_animal = :id
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $id]);
+
+            if ((int) $stmt->fetchColumn() > 0) {
+                $this->pdo->rollBack();
+
+                throw new RuntimeException(
+                    "Impossible de supprimer cet animal : il possède des commandes."
+                );
+            }
+
+            // Supprimer les associations avec les propriétaires.
+            $sql = "DELETE FROM propriete WHERE id_animal = :id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $id]);
+
+            // Supprimer l'animal.
+            $sql = "DELETE FROM animal WHERE id = :id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $id]);
+
+            $supprime = $stmt->rowCount() > 0;
+
+            $this->pdo->commit();
+
+            return $supprime;
+        } catch (PDOException $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+}
