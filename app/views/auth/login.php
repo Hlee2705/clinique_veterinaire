@@ -32,6 +32,10 @@
                         <?php endif; ?>
 
                         <form action="/login" method="POST">
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars(Csrf::generateToken()) ?>">
 
                             <!-- Adresse email -->
                             <div class="mb-3">
@@ -46,8 +50,7 @@
                                     id="email"
                                     name="email"
                                     value="<?= htmlspecialchars($email ?? '') ?>"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -63,8 +66,7 @@
                                     class="form-control"
                                     id="password"
                                     name="password"
-                                    required
-                                >
+                                    required>
 
                             </div>
 
@@ -94,4 +96,5 @@
     </div>
 
 </body>
+
 </html>

@@ -215,11 +215,20 @@ Voici le tableau **Droits par rôle** complété à partir de l'ensemble de vos 
 |---|---|---|---|
 | Inscription | [x] | 08/12/26 | ETU 1 |
 | Connexion avec mot de passe haché | [x] | 08/12/26 | ETU 1 |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Déconnexion | [x] | 11/12/26 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 11/12/26 | ETU 1 |
+| Contrôle des droits sur chaque route | [x] | 11/12/26 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
+- Test de securité réalisé : 
+    - j'ai testé l'accès aux pages protégées en fonction du role de l'utilisateur connecté
+    - j'ai vérifié qu'un utilisateur non authentifié ne peut pas acceder directement aux pages qui ont besoin d'authentifaction
+
+- Résultats : 
+    - les controles d'accès fonctionnent correctement 
+    - un visteur non connecté est regirigé vers la page de connexion
+    - un visiteur qui essaie d'acceder à une page reservé a un autre role reçoit une erreur 403
+    - j'ai testé la protection CSRF avec des requetes POST sans jeton de securite valide et elles ont ete rejetées avec une reponse HTTP 403
 
 …
 

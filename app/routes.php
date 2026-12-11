@@ -14,17 +14,23 @@ require_once __DIR__ . '/services/AuthService.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 
-// route d'accueil
+// charger la classe Authorization
+require_once __DIR__ . '/services/Authorization.php';
+
+// charger le service csrf
+require_once __DIR__ . '/services/Csrf.php';
+
+// Route d'accueil
 Flight::route('GET /', function () {
 
-    // Vérifier si l'utilisateur est connecté
-    if (!isset($_SESSION['user'])) {
-        Flight::redirect('/login');
+    // Vérifier que l'utilisateur est connecté
+    if (!Authorization::requireAuthentication()) {
         return;
     }
 
     Flight::render('home');
 });
+
 // Miantso an'ilay controller
 $productController = new ProductController();
 
@@ -65,3 +71,28 @@ require_once __DIR__ . '/controllers/ProductController.php';
 // Products
 Flight::route('GET /products', ['productController', 'getList']);
 Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
+
+// Déconnexion
+Flight::route('POST /logout', ['AuthController', 'logout']);
+
+// Route réservée aux administrateurs
+Flight::route('GET /admin', function () {
+
+    // Vérifier que l'utilisateur possède le rôle admin
+    if (!Authorization::requireRole(['admin'])) {
+        return;
+    }
+
+    echo "Bienvenue dans l'espace administrateur.";
+});
+
+// Route réservée aux administrateurs et gestionnaires
+Flight::route('GET /gestion', function () {
+
+    // Vérifier les rôles autorisés
+    if (!Authorization::requireRole(['admin', 'gestionnaire'])) {
+        return;
+    }
+
+    echo "Bienvenue dans l'espace de gestion.";
+});

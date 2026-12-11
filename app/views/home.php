@@ -21,6 +21,15 @@
         <?= htmlspecialchars($_SESSION['user']['role']) ?>
     </p>
 
+    <form action="/logout" method="POST">
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="<?= htmlspecialchars(Csrf::generateToken()) ?>">
+
+        <button type="submit">Se déconnecter</button>
+    </form>
+
 </body>
 
 </html>

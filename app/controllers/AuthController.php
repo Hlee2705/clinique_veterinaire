@@ -74,6 +74,18 @@ class AuthController
    */
   public static function postRegister()
   {
+    // Récupérer le jeton CSRF
+    $token = Flight::request()->data->csrf_token ?? null;
+
+    // Vérifier le jeton
+    if (!Csrf::verifyToken($token)) {
+      Flight::response()->status(403);
+
+      Flight::render('errors/403');
+
+      return;
+    }
+    
     $pdo = Flight::db();
 
     $repo = new UserRepository($pdo);
@@ -154,6 +166,19 @@ class AuthController
   // traiter la connexion d'un utilisateur
   public static function postLogin()
   {
+    // Récupérer le jeton CSRF
+    $token = Flight::request()->data->csrf_token ?? null;
+
+    // Vérifier le jeton
+    if (!Csrf::verifyToken($token)) {
+      Flight::response()->status(403);
+
+      Flight::render('errors/403');
+
+      return;
+    }
+
+    // Initialiser le repository et le service
     $pdo = Flight::db();
 
     $repo = new UserRepository($pdo);
@@ -162,18 +187,14 @@ class AuthController
 
     $req = Flight::request();
 
-    // recuperer les identifiants 
     $email = $req->data->email ?? '';
     $password = $req->data->password ?? '';
 
     try {
-      // verifier les identifiants 
       $user = $service->login($email, $password);
 
-      // regenerer l'identifiant de session
       session_regenerate_id(true);
 
-      // enregistrer les informations dans la session
       $_SESSION['user'] = [
         'id' => $user['id'],
         'email' => $user['email'],
@@ -182,16 +203,51 @@ class AuthController
         'role' => $user['role']
       ];
 
-      // Rediriger vers la page d'accueil
       Flight::redirect('/');
       return;
     } catch (InvalidArgumentException $e) {
-
-      // Réafficher le formulaire avec une erreur
       Flight::render('auth/login', [
         'email' => $email,
         'error' => $e->getMessage()
       ]);
     }
+  }
+
+  // deconnexion
+  public static function logout()
+  {
+    // Récupérer le jeton envoyé par le formulaire
+    $token = Flight::request()->data->csrf_token ?? null;
+
+    // Vérifier le jeton CSRF
+    if (!Csrf::verifyToken($token)) {
+      Flight::response()->status(403);
+      Flight::render('errors/403');
+      return;
+    }
+
+    // Supprimer les données de la session
+    $_SESSION = [];
+
+    // Supprimer le cookie de session
+    if (ini_get('session.use_cookies')) {
+      $params = session_get_cookie_params();
+
+      setcookie(
+        session_name(),
+        '',
+        time() - 42000,
+        $params['path'],
+        $params['domain'],
+        $params['secure'],
+        $params['httponly']
+      );
+    }
+
+    // Détruire la session
+    session_destroy();
+
+    // Rediriger vers la connexion
+    Flight::redirect('/login');
   }
 }
