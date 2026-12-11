@@ -148,10 +148,62 @@ Flight::route('GET /gestion', function () {
     echo "Bienvenue dans l'espace de gestion.";
 });
 
+// route pour recuperer les animaux
 Flight::route('GET /animals', function () use ($animalController) {
     if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
         return;
     }
 
     $animalController->showAnimals();
+});
+
+// Consulter la fiche détaillée d'un animal
+Flight::route('GET /animals/@id', function ($id) use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+
+    if ($id === false || $id <= 0) {
+        Flight::halt(400, 'Identifiant invalide.');
+        return;
+    }
+
+    $animalController->showAnimalDetail($id);
+});
+
+// afficher le formulaire de modification
+Flight::route('GET /animals/modifier/@id', function ($id) use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+
+    if ($id === false || $id <= 0) {
+        Flight::halt(400, 'Identifiant invalide.');
+        return;
+    }
+
+    $animalController->showEditForm($id);
+});
+
+// enregistrer les modifications 
+Flight::route('POST /animals/modifier/@id', function ($id) use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+
+    if ($id === false || $id <= 0) {
+        Flight::halt(400, 'Identifiant invalide.');
+        return;
+    }
+
+    $animalController->postEditAnimal($id);
 });
