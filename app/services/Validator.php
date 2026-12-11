@@ -85,4 +85,65 @@ class Validator
             'values' => $values
         ];
     }
+
+    /**
+     * Valider les données du formulaire de modification du profil.
+     */
+    public static function validateProfile(
+        array $input,
+        UserRepository $repo,
+        int $idUtilisateur
+    ): array {
+
+        // Initialiser les erreurs
+        $errors = [
+            'nom' => '',
+            'prenom' => '',
+            'email' => '',
+            'adresse' => ''
+        ];
+
+        // Récupérer et nettoyer les données
+        $values = [
+            'nom' => trim((string) ($input['nom'] ?? '')),
+            'prenom' => trim((string) ($input['prenom'] ?? '')),
+            'email' => trim((string) ($input['email'] ?? '')),
+            'adresse' => trim((string) ($input['adresse'] ?? ''))
+        ];
+
+        // Validation du nom
+        if (mb_strlen($values['nom']) < 2) {
+            $errors['nom'] = "Le nom doit contenir au moins 2 caractères.";
+        }
+
+        // Validation du prénom
+        if (mb_strlen($values['prenom']) < 2) {
+            $errors['prenom'] = "Le prénom doit contenir au moins 2 caractères.";
+        }
+
+        // Validation de l'email
+        if ($values['email'] === '') {
+            $errors['email'] = "L'adresse email est obligatoire.";
+        } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = "L'adresse email n'est pas valide.";
+        } elseif ($repo->emailExistsForAnotherUser($values['email'], $idUtilisateur)) {
+            $errors['email'] = "Cette adresse email est déjà utilisée.";
+        }
+
+        // Vérifier si des erreurs existent
+        $ok = true;
+
+        foreach ($errors as $message) {
+            if ($message !== '') {
+                $ok = false;
+                break;
+            }
+        }
+
+        return [
+            'ok' => $ok,
+            'errors' => $errors,
+            'values' => $values
+        ];
+    }
 }

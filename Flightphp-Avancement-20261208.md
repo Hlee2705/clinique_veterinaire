@@ -6,15 +6,15 @@
 
 ## Identité du binôme
 
-| Champ | Valeur |
-|---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Champ                                       | Valeur                  |
+| ------------------------------------------- | ----------------------- |
+| Membre 1 (nom, prénom)                      | Hlee2705                |
+| ETU 1 (numéro étudiant du membre 1)         | 3949                    |
+| Membre 2 (nom, prénom)                      | RAOYo                   |
+| ETU 2 (numéro étudiant du membre 2)         | 4136                    |
+| Contexte choisi (gargote, papeterie, autre) | autre(suivi de lecture) |
+| Nom du projet                               | vakio                   |
+| Adresse du dépôt Git                        | https://github.com/Hlee2705/clinique_veterinaire.git|
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
