@@ -21,6 +21,7 @@ require_once __DIR__ . '/services/CategorieService.php';
 require_once __DIR__ . '/services/ProductService.php';
 require_once __DIR__ . '/services/Authorization.php';
 require_once __DIR__ . '/services/Csrf.php';
+require_once __DIR__ . '/services/AnimalService.php';
 
 // Controllers
 require_once __DIR__ . '/controllers/AuthController.php';
