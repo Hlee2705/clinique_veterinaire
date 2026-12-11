@@ -7,32 +7,34 @@
 // Configuration
 require_once __DIR__ . '/config/database.php';
 
-// Repositories
-require_once __DIR__ . '/repositories/UserRepository.php';
-require_once __DIR__ . '/repositories/CategorieRepository.php';
-require_once __DIR__ . '/repositories/ProductRepository.php';
+// ============================================
+// REPOSITORIES
+// ============================================
+
 require_once __DIR__ . '/repositories/AnimalRepository.php';
 require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/repositories/CommandeRepository.php';
+require_once __DIR__ . '/repositories/ProductRepository.php';
 
-// Services
-require_once __DIR__ . '/services/Validator.php';
-require_once __DIR__ . '/services/UserService.php';
-require_once __DIR__ . '/services/AuthService.php';
-require_once __DIR__ . '/services/CategorieService.php';
-require_once __DIR__ . '/services/ProductService.php';
+// ============================================
+// SERVICES
+// ============================================
+
 require_once __DIR__ . '/services/Authorization.php';
-require_once __DIR__ . '/services/Csrf.php';
+require_once __DIR__ . '/services/AnimalService.php';
 require_once __DIR__ . '/services/ClientService.php';
 require_once __DIR__ . '/services/CommandeService.php';
+require_once __DIR__ . '/services/ProductService.php';
 
-// Controllers
+// ============================================
+// CONTROLLERS
+// ============================================
+
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/AnimalController.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
-
 
 // ============================================
 // 2. INITIALISATION DES CONTROLEURS
