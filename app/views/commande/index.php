@@ -5,6 +5,21 @@ function hCommande($value): string
 }
 ?>
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Clinique vétérinaire</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Notre design -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
 <div class="container">
 
     <div class="d-flex justify-content-between align-items-center mb-4">

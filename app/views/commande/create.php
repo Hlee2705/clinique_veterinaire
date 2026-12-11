@@ -42,6 +42,21 @@ $catalogueJSON = json_encode(
 $indexInitial = max(array_keys($valeursLignes)) + 1;
 ?>
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Clinique vétérinaire</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <!-- Notre design -->
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
 <div class="container">
 
     <div class="mb-4">
@@ -281,9 +296,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                     step="1"
                                     required>
 
-                                <?php if (!empty($errors['lignes'][$index]['quantite'])): ?>
+                                <?php if (!empty($ligneErrors[$index]['prix'])): ?>
                                     <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($errors['lignes'][$index]['quantite']) ?>
+                                        <?= hCommandeCreate($ligneErrors[$index]['prix']) ?>
                                     </div>
                                 <?php endif; ?>
 
@@ -306,9 +321,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                     max="999999999.99"
                                     step="0.01">
 
-                                <?php if (!empty($errors['lignes'][$index]['prix'])): ?>
+                                <?php if (!empty($ligneErrors[$index]['prix'])): ?>
                                     <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($errors['lignes'][$index]['prix']) ?>
+                                        <?= hCommandeCreate($ligneErrors[$index]['prix']) ?>
                                     </div>
                                 <?php endif; ?>
 
