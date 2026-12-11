@@ -87,12 +87,20 @@ INSERT INTO propriete (id, id_utilisateur, id_animal) VALUES
 -- =========================================
 -- 8. CATÉGORIES
 -- =========================================
+INSERT INTO nature (id, libelle) VALUES
+(1, 'Produit'),
+(2, 'Service');
 
-INSERT INTO categorie (id, libelle) VALUES
-(1, 'Alimentation'),
-(2, 'Hygiène'),
-(3, 'Médicaments'),
-(4, 'Accessoires');
+INSERT INTO categorie (id, libelle, id_nature) VALUES
+(1, 'Alimentation', 1),
+(2, 'Hygiène', 1),
+(3, 'Médicaments', 1),
+(4, 'Accessoires', 1);
+
+INSERT INTO categorie (libelle, id_nature) VALUES
+('Consultation', 2),
+('Vaccination', 2),
+('Toilettage', 2);
 
 
 -- =========================================
@@ -105,6 +113,36 @@ INSERT INTO produit (id, nom_produit, id_categorie, prix) VALUES
 (3, 'Antiparasitaire', 3, 18.00),
 (4, 'Jouet pour animaux', 4, 8.00),
 (5, 'Friandises pour chat', 1, 6.00);
+
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Consultation générale',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Consultation'
+AND n.libelle = 'Service';
+
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Vaccination standard',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Vaccination'
+AND n.libelle = 'Service';
+
+INSERT INTO produit (nom_produit, id_categorie, prix)
+SELECT
+    'Toilettage',
+    c.id,
+    0
+FROM categorie c
+INNER JOIN nature n ON n.id = c.id_nature
+WHERE c.libelle = 'Toilettage'
+AND n.libelle = 'Service';
 
 
 -- =========================================

@@ -7,27 +7,39 @@
 // Configuration
 require_once __DIR__ . '/config/database.php';
 
-// Repositories
-require_once __DIR__ . '/repositories/UserRepository.php';
-require_once __DIR__ . '/repositories/CategorieRepository.php';
-require_once __DIR__ . '/repositories/ProductRepository.php';
-require_once __DIR__ . '/repositories/AnimalRepository.php';
 
-// Services
-require_once __DIR__ . '/services/Validator.php';
-require_once __DIR__ . '/services/UserService.php';
-require_once __DIR__ . '/services/AuthService.php';
-require_once __DIR__ . '/services/CategorieService.php';
-require_once __DIR__ . '/services/ProductService.php';
+// ============================================
+// REPOSITORIES
+// ============================================
+
+require_once __DIR__ . '/repositories/AnimalRepository.php';
+require_once __DIR__ . '/repositories/ClientRepository.php';
+require_once __DIR__ . '/repositories/CommandeRepository.php';
+require_once __DIR__ . '/repositories/ProductRepository.php';
+
+
+// ============================================
+// SERVICES
+// ============================================
+
 require_once __DIR__ . '/services/Authorization.php';
 require_once __DIR__ . '/services/Csrf.php';
-require_once __DIR__ . '/services/AnimalService.php';
 
-// Controllers
+require_once __DIR__ . '/services/AnimalService.php';
+require_once __DIR__ . '/services/ClientService.php';
+require_once __DIR__ . '/services/CommandeService.php';
+require_once __DIR__ . '/services/ProductService.php';
+
+
+// ============================================
+// CONTROLLERS
+// ============================================
+
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/AnimalController.php';
+require_once __DIR__ . '/controllers/CommandeController.php';
 
 
 // ============================================
@@ -37,6 +49,8 @@ require_once __DIR__ . '/controllers/AnimalController.php';
 $productController = new ProductController();
 
 $animalController = new AnimalController();
+
+$commandeController = new CommandeController();
 
 
 // ============================================
@@ -148,14 +162,21 @@ Flight::route('GET /gestion', function () {
     echo "Bienvenue dans l'espace de gestion.";
 });
 
-// route pour recuperer les animaux
+
+// ============================================
+// 8. ROUTES ANIMAUX
+// ============================================
+
+// Afficher la liste des animaux
 Flight::route('GET /animals', function () use ($animalController) {
+
     if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
         return;
     }
 
     $animalController->showAnimals();
 });
+
 
 // Consulter la fiche détaillée d'un animal
 Flight::route('GET /animals/@id', function ($id) use ($animalController) {
@@ -174,7 +195,8 @@ Flight::route('GET /animals/@id', function ($id) use ($animalController) {
     $animalController->showAnimalDetail($id);
 });
 
-// afficher le formulaire de modification
+
+// Afficher le formulaire de modification
 Flight::route('GET /animals/modifier/@id', function ($id) use ($animalController) {
 
     if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
@@ -191,7 +213,8 @@ Flight::route('GET /animals/modifier/@id', function ($id) use ($animalController
     $animalController->showEditForm($id);
 });
 
-// enregistrer les modifications 
+
+// Enregistrer les modifications
 Flight::route('POST /animals/modifier/@id', function ($id) use ($animalController) {
 
     if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
@@ -207,3 +230,32 @@ Flight::route('POST /animals/modifier/@id', function ($id) use ($animalControlle
 
     $animalController->postEditAnimal($id);
 });
+
+
+// ============================================
+// 9. ROUTES COMMANDES / CONSULTATIONS
+// ============================================
+
+// Liste des consultations
+Flight::route(
+    'GET /commandes',
+    ['commandeController', 'showList']
+);
+
+// Formulaire de nouvelle consultation
+Flight::route(
+    'GET /commandes/nouvelle',
+    ['commandeController', 'showCreate']
+);
+
+// Enregistrement d'une consultation
+Flight::route(
+    'POST /commandes/nouvelle',
+    ['commandeController', 'postCreate']
+);
+
+// Récupération AJAX des animaux d'un client
+Flight::route(
+    'GET /api/clients/@id/animaux',
+    ['commandeController', 'getAnimalsByClient']
+);
