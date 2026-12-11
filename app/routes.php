@@ -66,11 +66,6 @@ Flight::route(
     'POST /login',
     ['AuthController', 'postLogin']
 );
-require_once __DIR__ . '/controllers/ProductController.php';
-
-// Products
-Flight::route('GET /products', ['productController', 'getList']);
-Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
 
 // Déconnexion
 Flight::route('POST /logout', ['AuthController', 'logout']);
@@ -96,3 +91,9 @@ Flight::route('GET /gestion', function () {
 
     echo "Bienvenue dans l'espace de gestion.";
 });
+
+
+// Products
+Flight::route('GET /products', ['productController', 'getList']);
+Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
+Flight::route('POST /products/save', ['productController', 'saveProduct']);
