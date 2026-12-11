@@ -40,4 +40,15 @@ class ProductController
             'categories' => $categories
         ]);
     }
+
+    public function saveProduct() {
+        $data = Flight::request()->data->getData();
+
+        if ($this->productService->save($data)) {
+            Flight::redirect('/products');
+        } else {
+            Flight::redirect('/products');
+            // Avec erreur
+        }
+    }
 }

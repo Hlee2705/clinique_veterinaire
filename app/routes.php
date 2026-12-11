@@ -65,3 +65,4 @@ require_once __DIR__ . '/controllers/ProductController.php';
 // Products
 Flight::route('GET /products', ['productController', 'getList']);
 Flight::route('GET /products/categorie/@id', ['productController', 'getListByCategorie']);
+Flight::route('POST /products/save', ['productController', 'saveProduct']);
