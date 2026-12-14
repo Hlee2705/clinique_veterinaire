@@ -195,4 +195,28 @@ class CommandeController
         return $dateObj !== false
             && $dateObj->format('Y-m-d') === $date;
     }
+
+    /**
+     * Afficher la fiche détaillée d'une consultation.
+     */
+    public function showDetail(int $id): void
+    {
+        // Récupérer la consultation.
+        $resultat = $this->commandeService->getCommandeDetail($id);
+
+        // Vérifier son existence.
+        if ($resultat === false) {
+            Flight::response()->status(404);
+
+            Flight::render('errors/404');
+
+            return;
+        }
+
+        // Afficher la fiche.
+        Flight::render('commande/detail', [
+            'commande' => $resultat['commande'],
+            'lignes' => $resultat['lignes']
+        ]);
+    }
 }

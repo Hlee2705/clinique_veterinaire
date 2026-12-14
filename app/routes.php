@@ -319,6 +319,33 @@ Flight::route(
     ['commandeController', 'postCreate']
 );
 
+// Consulter la fiche détaillée d'une consultation.
+Flight::route(
+    'GET /commandes/@id',
+    function ($id) use ($commandeController) {
+
+        // if (!Authorization::requireRole([
+        //     'user',
+        //     'gestionnaire',
+        //     'admin'
+        // ])) {
+        //     return;
+        // }
+
+        // $id = filter_var(
+        //     $id,
+        //     FILTER_VALIDATE_INT
+        // );
+
+        // if ($id === false || $id <= 0) {
+        //     Flight::halt(400, 'Identifiant invalide.');
+        //     return;
+        // }
+
+        $commandeController->showDetail($id);
+    }
+);
+
 // Récupération AJAX des animaux d'un client
 Flight::route(
     'GET /api/clients/@id/animaux',
