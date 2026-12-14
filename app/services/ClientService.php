@@ -161,4 +161,27 @@ class ClientService
 
         return $this->clientRepository->deleteClient($idClient);
     }
+
+    /**
+     * Rechercher des clients par nom, prénom ou adresse e-mail.
+     */
+    public function searchClients(string $recherche): array
+    {
+        return $this->clientRepository->searchClients($recherche);
+    }
+
+    /**
+     * Récupérer les clients avec recherche et tri.
+     */
+    public function findClients(
+        string $recherche = '',
+        string $tri = 'nom',
+        string $ordre = 'ASC'
+    ): array {
+        return $this->clientRepository->findClients(
+            $recherche,
+            $tri,
+            $ordre
+        );
+    }
 }

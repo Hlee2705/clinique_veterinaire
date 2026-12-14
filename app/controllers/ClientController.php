@@ -23,15 +23,28 @@ class ClientController
      */
     public function showClients(): void
     {
-        // Vérifier les droits d'accès.
         if (!Authorization::requireRole(['gestionnaire', 'admin'])) {
             return;
         }
 
-        $clients = $this->clientService->getAllClients();
+        // Récupérer les paramètres de recherche et de tri.
+        $recherche = trim($_GET['recherche'] ?? '');
+        $tri = $_GET['tri'] ?? 'nom';
+        $ordre = $_GET['ordre'] ?? 'ASC';
 
+        // Récupérer les clients selon les critères sélectionnés.
+        $clients = $this->clientService->findClients(
+            $recherche,
+            $tri,
+            $ordre
+        );
+
+        // Transmettre les données à la vue.
         Flight::render('client/index', [
-            'clients' => $clients
+            'clients' => $clients,
+            'recherche' => $recherche,
+            'tri' => $tri,
+            'ordre' => $ordre
         ]);
     }
 

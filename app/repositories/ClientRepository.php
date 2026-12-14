@@ -242,7 +242,6 @@ class ClientRepository
             $this->pdo->commit();
 
             return true;
-
         } catch (Throwable $e) {
 
             if ($this->pdo->inTransaction()) {
@@ -251,5 +250,115 @@ class ClientRepository
 
             throw $e;
         }
+    }
+
+    /**
+     * Rechercher des clients par nom, prénom ou adresse e-mail.
+     */
+    public function searchClients(string $recherche): array
+    {
+        $sql = "
+        SELECT
+            u.id,
+            u.email,
+            ui.nom,
+            ui.prenom,
+            ui.adresse
+        FROM utilisateur u
+        INNER JOIN utilisateur_info ui
+            ON ui.id = u.id_utilisateur_info
+        INNER JOIN role r
+            ON r.id = u.id_role
+        WHERE r.libelle = 'client'
+          AND (
+              ui.nom LIKE :recherche
+              OR ui.prenom LIKE :recherche
+              OR u.email LIKE :recherche
+          )
+        ORDER BY ui.nom ASC, ui.prenom ASC
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'recherche' => '%' . $recherche . '%'
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Récupérer les clients avec recherche et tri.
+     *
+     * @param string $recherche Terme recherché (facultatif).
+     * @param string $tri Critère de tri : nom, prenom ou email.
+     * @param string $ordre Sens du tri : ASC ou DESC.
+     */
+    public function findClients(
+        string $recherche = '',
+        string $tri = 'nom',
+        string $ordre = 'ASC'
+    ): array {
+
+        // Définir les colonnes autorisées pour le tri.
+        $colonnesAutorisees = [
+            'nom' => 'ui.nom',
+            'prenom' => 'ui.prenom',
+            'email' => 'u.email'
+        ];
+
+        // Vérifier le critère de tri.
+        if (!array_key_exists($tri, $colonnesAutorisees)) {
+            $tri = 'nom';
+        }
+
+        // Vérifier le sens du tri.
+        $ordre = strtoupper($ordre) === 'DESC' ? 'DESC' : 'ASC';
+
+        $colonneTri = $colonnesAutorisees[$tri];
+
+        $sql = "
+        SELECT
+            u.id,
+            u.email,
+            ui.nom,
+            ui.prenom,
+            ui.adresse
+        FROM utilisateur u
+        INNER JOIN utilisateur_info ui
+            ON ui.id = u.id_utilisateur_info
+        INNER JOIN role r
+            ON r.id = u.id_role
+        WHERE r.libelle = 'client'
+    ";
+
+        $parametres = [];
+
+        // Ajouter la recherche uniquement si elle est renseignée.
+        if ($recherche !== '') {
+            $sql .= "
+            AND (
+                ui.nom LIKE :nom
+                OR ui.prenom LIKE :prenom
+                OR u.email LIKE :email
+            )
+        ";
+
+            $valeurRecherche = '%' . $recherche . '%';
+
+            $parametres = [
+                'nom' => $valeurRecherche,
+                'prenom' => $valeurRecherche,
+                'email' => $valeurRecherche
+            ];
+        }
+
+        // Ajouter le tri.
+        $sql .= " ORDER BY $colonneTri $ordre";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($parametres);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 }
