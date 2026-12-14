@@ -1,8 +1,10 @@
 <?php
+
 function hCommande($value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 }
+
 ?>
 
 <head>
@@ -23,6 +25,7 @@ function hCommande($value): string
 <div class="container">
 
     <div class="d-flex justify-content-between align-items-center mb-4">
+
         <div>
             <h2>Consultations</h2>
             <p>Liste générale des consultations vétérinaires.</p>
@@ -31,6 +34,7 @@ function hCommande($value): string
         <a href="/commandes/nouvelle" class="btn btn-primary">
             + Nouvelle consultation
         </a>
+
     </div>
 
     <!-- Recherche et filtres -->
@@ -39,6 +43,7 @@ function hCommande($value): string
         <div class="row g-3">
 
             <div class="col-md-4">
+
                 <label for="recherche" class="form-label">
                     Rechercher un client
                 </label>
@@ -51,9 +56,11 @@ function hCommande($value): string
                     placeholder="Nom, prénom ou email..."
                     value="<?= hCommande($recherche) ?>"
                     maxlength="100">
+
             </div>
 
             <div class="col-md-3">
+
                 <label for="date_debut" class="form-label">
                     Date de début
                 </label>
@@ -66,9 +73,11 @@ function hCommande($value): string
                     value="<?= hCommande($dateDebut) ?>"
                     min="2000-01-01"
                     max="<?= date('Y-m-d') ?>">
+
             </div>
 
             <div class="col-md-3">
+
                 <label for="date_fin" class="form-label">
                     Date de fin
                 </label>
@@ -81,20 +90,25 @@ function hCommande($value): string
                     value="<?= hCommande($dateFin) ?>"
                     min="2000-01-01"
                     max="<?= date('Y-m-d') ?>">
+
             </div>
 
             <div class="col-md-2 d-flex align-items-end">
+
                 <button type="submit" class="btn btn-primary w-100">
                     Rechercher
                 </button>
+
             </div>
 
         </div>
 
         <div class="mt-3">
+
             <a href="/commandes" class="btn btn-outline-secondary btn-sm">
                 Réinitialiser
             </a>
+
         </div>
 
     </form>
@@ -120,7 +134,8 @@ function hCommande($value): string
                             <th>Client</th>
                             <th>Animal</th>
                             <th>Prescriptions</th>
-                            <th>Total</th>
+                            <th>Montant des prescriptions</th>
+                            <th>Total consultation</th>
                         </tr>
                     </thead>
 
@@ -129,7 +144,7 @@ function hCommande($value): string
                         <?php if (empty($commandes)): ?>
 
                             <tr>
-                                <td colspan="6" class="text-center py-4">
+                                <td colspan="7" class="text-center py-4">
                                     Aucune consultation trouvée.
                                 </td>
                             </tr>
@@ -140,16 +155,19 @@ function hCommande($value): string
 
                                 <tr>
 
+                                    <!-- Identifiant -->
                                     <td>
                                         #<?= (int) $commande['id'] ?>
                                     </td>
 
+                                    <!-- Date -->
                                     <td>
                                         <?= hCommande(
                                             date('d/m/Y H:i', strtotime($commande['date']))
                                         ) ?>
                                     </td>
 
+                                    <!-- Client -->
                                     <td>
                                         <strong>
                                             <?= hCommande(
@@ -158,20 +176,33 @@ function hCommande($value): string
                                         </strong>
                                     </td>
 
+                                    <!-- Animal -->
                                     <td>
                                         <?= hCommande($commande['animal']) ?>
                                     </td>
 
+                                    <!-- Nombre de prescriptions -->
                                     <td>
                                         <span class="badge bg-info text-dark">
-                                            <?= (int) $commande['nombre_prescriptions'] ?>
+                                            <?= (int) ($commande['nombre_prescriptions'] ?? 0) ?>
                                         </span>
                                     </td>
 
+                                    <!-- Montant calculé des prescriptions -->
+                                    <td>
+                                        <?= number_format(
+                                            (float) ($commande['total_prescriptions'] ?? 0),
+                                            2,
+                                            ',',
+                                            ' '
+                                        ) ?>
+                                    </td>
+
+                                    <!-- Total enregistré de la consultation -->
                                     <td>
                                         <strong>
                                             <?= number_format(
-                                                (float) $commande['total'],
+                                                (float) $commande['total_commande'],
                                                 2,
                                                 ',',
                                                 ' '
@@ -199,11 +230,13 @@ function hCommande($value): string
                     <ul class="pagination justify-content-center mt-4">
 
                         <?php
+
                         $params = [
                             'recherche' => $recherche,
                             'date_debut' => $dateDebut,
                             'date_fin' => $dateFin
                         ];
+
                         ?>
 
                         <!-- Page précédente -->
