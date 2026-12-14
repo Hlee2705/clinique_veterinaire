@@ -16,7 +16,7 @@ if (empty($valeursLignes)) {
         [
             'id_produit' => '',
             'quantite' => 1,
-            'prix' => ''
+            'prix_unitaire' => ''
         ]
     ];
 }
@@ -40,6 +40,7 @@ $catalogueJSON = json_encode(
 );
 
 $indexInitial = max(array_keys($valeursLignes)) + 1;
+
 ?>
 
 <head>
@@ -296,15 +297,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                     step="1"
                                     required>
 
-                                <?php if (!empty($ligneErrors[$index]['prix'])): ?>
-                                    <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($ligneErrors[$index]['prix']) ?>
-                                    </div>
-                                <?php endif; ?>
-
                             </div>
 
-                            <!-- Prix -->
+                            <!-- Prix unitaire -->
                             <div class="col-md-3">
 
                                 <label class="form-label">
@@ -313,17 +308,17 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
                                 <input
                                     type="number"
-                                    name="lignes[<?= (int) $index ?>][prix]"
+                                    name="lignes[<?= (int) $index ?>][prix_unitaire]"
                                     class="form-control"
-                                    value="<?= hCommandeCreate($ligne['prix'] ?? '') ?>"
+                                    value="<?= hCommandeCreate($ligne['prix_unitaire'] ?? '') ?>"
                                     placeholder="Prix du catalogue si vide"
                                     min="0"
                                     max="999999999.99"
                                     step="0.01">
 
-                                <?php if (!empty($ligneErrors[$index]['prix'])): ?>
+                                <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
                                     <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($ligneErrors[$index]['prix']) ?>
+                                        <?= hCommandeCreate($ligneErrors[$index]['prix_unitaire']) ?>
                                     </div>
                                 <?php endif; ?>
 
@@ -389,7 +384,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
         let index = <?= (int) $indexInitial ?>;
 
-        /**
+        /*
          * Créer les options du catalogue.
          */
         function createProductOptions(select) {
@@ -415,7 +410,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             });
         }
 
-        /**
+        /*
          * Ajouter une nouvelle ligne de prescription.
          */
         function addLine() {
@@ -456,7 +451,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                     <label class="form-label">Prix unitaire</label>
                     <input
                         type="number"
-                        name="lignes[${index}][prix]"
+                        name="lignes[${index}][prix_unitaire]"
                         class="form-control"
                         placeholder="Prix du catalogue si vide"
                         min="0"
@@ -484,12 +479,12 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             index++;
         }
 
-        /**
+        /*
          * Ajouter une ligne.
          */
         addLineButton.addEventListener('click', addLine);
 
-        /**
+        /*
          * Supprimer une ligne.
          *
          * On garde toujours au moins une prescription.
@@ -512,7 +507,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             button.closest('.prescription-row').remove();
         });
 
-        /**
+        /*
          * Récupérer les animaux du client sélectionné.
          */
         clientSelect.addEventListener('change', async function() {
@@ -523,9 +518,11 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             animalSelect.disabled = true;
 
             if (!idClient) {
+
                 animalSelect.innerHTML = '<option value="">Sélectionner un animal</option>';
                 animalSelect.disabled = false;
                 animalMessage.textContent = 'Sélectionnez d’abord un client.';
+
                 return;
             }
 
@@ -575,7 +572,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             }
         });
 
-        /**
+        /*
          * Éviter plusieurs soumissions du formulaire.
          *
          * Le jeton vérifié côté serveur assure la protection
