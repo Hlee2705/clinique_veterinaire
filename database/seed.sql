@@ -160,7 +160,7 @@ INSERT INTO commande (id, id_utilisateur, id_animal, date, total) VALUES
 -- =========================================
 
 INSERT INTO ligne_commande
-(id, id_commande, quantite, prix, id_produit)
+(id, id_commande, quantite, prix_unitaire, id_produit)
 VALUES
 (1, 1, 2, 25.00, 1),
 (2, 1, 3, 12.00, 2),
@@ -170,6 +170,9 @@ VALUES
 
 (5, 3, 1, 8.00, 4),
 (6, 3, 1, 6.00, 5);
+
+INSERT INTO commande (id, id_utilisateur, id_animal, date, total)
+VALUES (4, 4, 4, '2026-12-04 11:00:00', 0);
 
 
 COMMIT;
