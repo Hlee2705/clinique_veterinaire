@@ -1,3 +1,4 @@
+
 <?php
 
 class CommandeRepository
@@ -9,6 +10,9 @@ class CommandeRepository
         $this->pdo = $pdo;
     }
 
+    /**
+     * Rechercher les commandes avec filtres et pagination.
+     */
     public function findWithFilters(
         string $recherche = '',
         string $dateDebut = '',
@@ -20,7 +24,7 @@ class CommandeRepository
             SELECT
                 c.id,
                 c.date,
-                c.total,
+                c.total AS total_commande,
 
                 u.id AS id_client,
                 ui.nom,
@@ -29,7 +33,8 @@ class CommandeRepository
                 a.id AS id_animal,
                 a.nom AS animal,
 
-                COUNT(lc.id) AS nombre_prescriptions
+                COALESCE(lc.nombre_prescriptions, 0) AS nombre_prescriptions,
+                COALESCE(lc.total_prescriptions, 0) AS total_prescriptions
 
             FROM commande c
 
@@ -42,7 +47,14 @@ class CommandeRepository
             INNER JOIN animal a
                 ON a.id = c.id_animal
 
-            LEFT JOIN ligne_commande lc
+            LEFT JOIN (
+                SELECT
+                    id_commande,
+                    COUNT(*) AS nombre_prescriptions,
+                    SUM(quantite * prix_unitaire) AS total_prescriptions
+                FROM ligne_commande
+                GROUP BY id_commande
+            ) lc
                 ON lc.id_commande = c.id
 
             WHERE 1 = 1
@@ -76,7 +88,6 @@ class CommandeRepository
         }
 
         $sql .= "
-            GROUP BY c.id
             ORDER BY c.date DESC, c.id DESC
             LIMIT :limit OFFSET :offset
         ";
@@ -147,6 +158,9 @@ class CommandeRepository
         return (int) $stmt->fetchColumn();
     }
 
+    /**
+     * Récupérer le catalogue des produits.
+     */
     public function findCatalog(): array
     {
         $sql = "
@@ -175,6 +189,9 @@ class CommandeRepository
         return $this->pdo->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Récupérer un produit par son identifiant.
+     */
     public function findProductById(int $idProduit): array|false
     {
         $sql = "
@@ -203,6 +220,9 @@ class CommandeRepository
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
+    /**
+     * Créer une commande et ses lignes de prescription.
+     */
     public function create(
         int $idClient,
         int $idAnimal,
@@ -241,13 +261,13 @@ class CommandeRepository
                 INSERT INTO ligne_commande (
                     id_commande,
                     quantite,
-                    prix,
+                    prix_unitaire,
                     id_produit
                 )
                 VALUES (
                     :idCommande,
                     :quantite,
-                    :prix,
+                    :prixUnitaire,
                     :idProduit
                 )
             ";
@@ -260,11 +280,11 @@ class CommandeRepository
                 $stmtLigne->execute([
                     'idCommande' => $idCommande,
                     'quantite' => $ligne['quantite'],
-                    'prix' => $ligne['prix'],
+                    'prixUnitaire' => $ligne['prix_unitaire'],
                     'idProduit' => $ligne['id_produit']
                 ]);
 
-                $total += $ligne['quantite'] * $ligne['prix'];
+                $total += $ligne['quantite'] * $ligne['prix_unitaire'];
             }
 
             $sqlTotal = "
