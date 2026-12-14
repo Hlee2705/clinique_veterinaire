@@ -1,3 +1,4 @@
+
 <?php
 
 class CommandeService
@@ -13,6 +14,9 @@ class CommandeService
         $this->clientRepository = $clientRepository;
     }
 
+    /**
+     * Rechercher les commandes avec filtres et pagination.
+     */
     public function searchCommandes(
         string $recherche,
         string $dateDebut,
@@ -54,12 +58,17 @@ class CommandeService
         ];
     }
 
+    /**
+     * Récupérer le catalogue des produits et services.
+     */
     public function getCatalog(): array
     {
         return $this->commandeRepository->findCatalog();
     }
 
-
+    /**
+     * Vérifier le format d'une date.
+     */
     private function isValidDate(string $date): bool
     {
         $dateObj = DateTime::createFromFormat('!Y-m-d', $date);
@@ -68,6 +77,9 @@ class CommandeService
             && $dateObj->format('Y-m-d') === $date;
     }
 
+    /**
+     * Vérifier le format d'une date et heure.
+     */
     private function isValidDateTime(string $date): bool
     {
         $dateObj = DateTime::createFromFormat('!Y-m-d\TH:i', $date);
@@ -76,6 +88,9 @@ class CommandeService
             && $dateObj->format('Y-m-d\TH:i') === $date;
     }
 
+    /**
+     * Créer une commande et ses prescriptions.
+     */
     public function createCommande(array $input): array
     {
         $errors = [];
@@ -105,44 +120,57 @@ class CommandeService
             'lignes' => $lignesInput
         ];
 
+        // Vérifier le client.
         if ($idClient === false || $idClient <= 0) {
-            $errors['id_utilisateur'] = "Veuillez sélectionner un client valide.";
+            $errors['id_utilisateur'] =
+                "Veuillez sélectionner un client valide.";
         } elseif (!$this->clientRepository->findClientById($idClient)) {
-            $errors['id_utilisateur'] = "Le client sélectionné n'existe pas.";
+            $errors['id_utilisateur'] =
+                "Le client sélectionné n'existe pas.";
         }
 
+        // Vérifier l'animal.
         if ($idAnimal === false || $idAnimal <= 0) {
-            $errors['id_animal'] = "Veuillez sélectionner un animal valide.";
+            $errors['id_animal'] =
+                "Veuillez sélectionner un animal valide.";
         } elseif (
             $idClient !== false
             && $idClient > 0
             && !$this->clientRepository->clientOwnsAnimal($idClient, $idAnimal)
         ) {
-            $errors['id_animal'] = "Cet animal n'appartient pas au client sélectionné.";
+            $errors['id_animal'] =
+                "Cet animal n'appartient pas au client sélectionné.";
         }
 
+        // Vérifier la date de consultation.
         if ($date === '') {
-            $errors['date'] = "La date de consultation est obligatoire.";
+            $errors['date'] =
+                "La date de consultation est obligatoire.";
         } elseif (!$this->isValidDateTime($date)) {
-            $errors['date'] = "La date de consultation est invalide.";
+            $errors['date'] =
+                "La date de consultation est invalide.";
         } else {
             $dateSaisie = DateTime::createFromFormat('!Y-m-d\TH:i', $date);
             $maintenant = new DateTime();
 
             if ($dateSaisie > $maintenant) {
-                $errors['date'] = "La date de consultation ne peut pas être future.";
+                $errors['date'] =
+                    "La date de consultation ne peut pas être future.";
             }
         }
 
+        // Vérifier les prescriptions.
         if (empty($lignesInput)) {
-            $errors['lignes'] = "Ajoutez au moins une prescription.";
+            $errors['lignes'] =
+                "Ajoutez au moins une prescription.";
         }
 
         $lignesValidees = [];
 
         foreach ($lignesInput as $index => $ligne) {
             if (!is_array($ligne)) {
-                $errors['lignes'][$index]['general'] = "Cette ligne est invalide.";
+                $errors['lignes'][$index]['general'] =
+                    "Cette ligne est invalide.";
                 continue;
             }
 
@@ -156,9 +184,9 @@ class CommandeService
                 FILTER_VALIDATE_INT
             );
 
-            $prixSaisi = trim((string) ($ligne['prix'] ?? ''));
+            $prixSaisi = trim((string) ($ligne['prix_unitaire'] ?? ''));
 
-            // Produit ou service.
+            // Vérifier le produit ou service.
             if ($idProduit === false || $idProduit <= 0) {
                 $errors['lignes'][$index]['id_produit'] =
                     "Veuillez sélectionner un produit ou un service.";
@@ -173,6 +201,7 @@ class CommandeService
                 continue;
             }
 
+            // Vérifier la quantité.
             if (
                 $quantite === false
                 || $quantite < 1
@@ -183,27 +212,30 @@ class CommandeService
                 continue;
             }
 
+            // Vérifier le prix unitaire.
             if ($prixSaisi === '') {
-                $prix = (float) $produit['prix'];
+                $prixUnitaire = (float) $produit['prix'];
             } elseif (
                 !is_numeric($prixSaisi)
                 || (float) $prixSaisi < 0
                 || (float) $prixSaisi > 999999999.99
             ) {
-                $errors['lignes'][$index]['prix'] =
-                    "Le prix doit être un nombre positif ou nul.";
+                $errors['lignes'][$index]['prix_unitaire'] =
+                    "Le prix unitaire doit être un nombre positif ou nul.";
                 continue;
             } else {
-                $prix = (float) $prixSaisi;
+                $prixUnitaire = (float) $prixSaisi;
             }
 
+            // Préparer la ligne validée.
             $lignesValidees[] = [
                 'id_produit' => $idProduit,
                 'quantite' => $quantite,
-                'prix' => $prix
+                'prix_unitaire' => $prixUnitaire
             ];
         }
 
+        // Retourner les erreurs éventuelles.
         if (!empty($errors)) {
             return [
                 'ok' => false,
@@ -213,7 +245,10 @@ class CommandeService
         }
 
         try {
-            $dateObj = DateTime::createFromFormat('!Y-m-d\TH:i', $date);
+            $dateObj = DateTime::createFromFormat(
+                '!Y-m-d\TH:i',
+                $date
+            );
 
             $dateSql = $dateObj->format('Y-m-d H:i:s');
 
@@ -234,18 +269,25 @@ class CommandeService
             return [
                 'ok' => false,
                 'errors' => [
-                    'general' => "Une erreur est survenue lors de l'enregistrement de la consultation."
+                    'general' =>
+                    "Une erreur est survenue lors de l'enregistrement de la consultation."
                 ],
                 'values' => $values
             ];
         }
     }
 
+    /**
+     * Récupérer tous les clients.
+     */
     public function getAllClients(): array
     {
         return $this->clientRepository->findAllClients();
     }
 
+    /**
+     * Récupérer les animaux d'un client.
+     */
     public function getAnimalsByClient(int $idClient): array
     {
         return $this->clientRepository->findAnimalsByClient($idClient);
