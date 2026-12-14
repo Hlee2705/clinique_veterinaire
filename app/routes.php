@@ -12,9 +12,11 @@ require_once __DIR__ . '/config/database.php';
 // REPOSITORIES
 // ============================================
 
+require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/repositories/AnimalRepository.php';
 require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/repositories/CommandeRepository.php';
+require_once __DIR__ . '/repositories/CategorieRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
 
 
@@ -25,10 +27,16 @@ require_once __DIR__ . '/repositories/ProductRepository.php';
 require_once __DIR__ . '/services/Authorization.php';
 require_once __DIR__ . '/services/Csrf.php';
 
+require_once __DIR__ . '/services/Validator.php';
+require_once __DIR__ . '/services/UserService.php';
+require_once __DIR__ . '/services/AuthService.php';
+
+require_once __DIR__ . '/services/CategorieService.php';
+require_once __DIR__ . '/services/ProductService.php';
+
 require_once __DIR__ . '/services/AnimalService.php';
 require_once __DIR__ . '/services/ClientService.php';
 require_once __DIR__ . '/services/CommandeService.php';
-require_once __DIR__ . '/services/ProductService.php';
 
 
 // ============================================
@@ -167,6 +175,25 @@ Flight::route('GET /gestion', function () {
 // 8. ROUTES ANIMAUX
 // ============================================
 
+// Récupérer les races d'une espèce (AJAX)
+Flight::route('GET /api/especes/@id/races', function ($id) use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+
+    if ($id === false || $id <= 0) {
+        Flight::halt(400, 'Identifiant de l\'espèce invalide.');
+        return;
+    }
+
+    $_GET['id_espece'] = $id;
+
+    $animalController->getRacesByEspece();
+});
+
 // Afficher la liste des animaux
 Flight::route('GET /animals', function () use ($animalController) {
 
@@ -175,6 +202,28 @@ Flight::route('GET /animals', function () use ($animalController) {
     }
 
     $animalController->showAnimals();
+});
+
+
+// Afficher le formulaire d'ajout d'un animal
+Flight::route('GET /animals/ajouter', function () use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $animalController->showCreateForm();
+});
+
+
+// Enregistrer un nouvel animal
+Flight::route('POST /animals/ajouter', function () use ($animalController) {
+
+    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $animalController->postCreateAnimal();
 });
 
 
@@ -229,6 +278,22 @@ Flight::route('POST /animals/modifier/@id', function ($id) use ($animalControlle
     }
 
     $animalController->postEditAnimal($id);
+});
+
+Flight::route('POST /animals/supprimer/@id', function ($id) use ($animalController) {
+
+    if (!Authorization::requireRole(['gestionnaire', 'admin'])) {
+        return;
+    }
+
+    $id = filter_var($id, FILTER_VALIDATE_INT);
+
+    if ($id === false || $id <= 0) {
+        Flight::halt(400, 'Identifiant de l\'animal invalide.');
+        return;
+    }
+
+    $animalController->postDeleteAnimal($id);
 });
 
 

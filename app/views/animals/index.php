@@ -34,8 +34,7 @@ function e($valeur): string
                 id="recherche"
                 name="recherche"
                 placeholder="Nom de l'animal"
-                value="<?= e($recherche) ?>"
-            >
+                value="<?= e($recherche) ?>">
         </div>
 
         <div>
@@ -47,8 +46,7 @@ function e($valeur): string
                 <?php foreach ($especes as $espece): ?>
                     <option
                         value="<?= e($espece['id']) ?>"
-                        <?= (int) $idEspece === (int) $espece['id'] ? 'selected' : '' ?>
-                    >
+                        <?= (int) $idEspece === (int) $espece['id'] ? 'selected' : '' ?>>
                         <?= e($espece['libelle']) ?>
                     </option>
                 <?php endforeach; ?>
@@ -65,8 +63,7 @@ function e($valeur): string
                 <?php foreach ($races as $race): ?>
                     <option
                         value="<?= e($race['id']) ?>"
-                        <?= (int) $idRace === (int) $race['id'] ? 'selected' : '' ?>
-                    >
+                        <?= (int) $idRace === (int) $race['id'] ? 'selected' : '' ?>>
                         <?= e($race['libelle']) ?>
                     </option>
                 <?php endforeach; ?>
@@ -85,7 +82,9 @@ function e($valeur): string
     <!-- Liste des animaux -->
     <h2>Liste des animaux</h2>
 
-    <a href="/animals/ajouter">Ajouter un animal</a>
+    <?php if (Authorization::hasRole(['user', 'gestionnaire', 'admin'])): ?>
+        <a href="/animals/ajouter">Ajouter un animal</a>
+    <?php endif; ?>
 
     <?php if (empty($animaux)): ?>
 
@@ -122,9 +121,11 @@ function e($valeur): string
                                 Consulter
                             </a>
 
-                            <a href="/animals/modifier/<?= e($animal['id']) ?>">
-                                Modifier
-                            </a>
+                            <?php if (Authorization::hasRole(['user', 'gestionnaire', 'admin'])): ?>
+                                <a href="/animals/modifier/<?= e($animal['id']) ?>">
+                                    Modifier
+                                </a>
+                            <?php endif; ?>
                         </td>
                     </tr>
 
@@ -136,6 +137,7 @@ function e($valeur): string
 
     <?php endif; ?>
 
+    <script src="/js/animal-form.js" defer></script>
 </body>
 
 </html>

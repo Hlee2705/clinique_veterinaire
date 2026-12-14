@@ -44,6 +44,26 @@ function e($valeur): string
         </p>
     </div>
 
+    <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
+
+        <form
+            method="POST"
+            action="/animals/supprimer/<?= e($animal['id']) ?>"
+            onsubmit="return confirm('Voulez-vous vraiment supprimer cet animal ?');">
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(Csrf::generateToken()) ?>">
+
+            <button type="submit">
+                Supprimer cet animal
+            </button>
+
+        </form>
+
+    <?php endif; ?>
+
     <a href="/animals">Retour à la liste</a>
 
 </body>

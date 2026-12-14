@@ -6,9 +6,115 @@ class AnimalController
 
     public function __construct()
     {
-        $animalRepository = new AnimalRepository(Flight::db());
+        $pdo = Flight::db();
 
-        $this->animalService = new AnimalService($animalRepository);
+        $animalRepository = new AnimalRepository($pdo);
+        $userRepository = new UserRepository($pdo);
+
+        $this->animalService = new AnimalService(
+            $animalRepository,
+            $userRepository
+        );
+    }
+
+    /**
+     * Afficher le formulaire d'ajout d'un animal.
+     */
+    public function showCreateForm(): void
+    {
+        // Récupérer les espèces disponibles.
+        $especes = $this->animalService->getAllEspeces();
+
+        // Récupérer tous les utilisateurs pouvant être propriétaires.
+        $utilisateurs = $this->animalService->getAllUsers();
+
+        // Afficher le formulaire.
+        Flight::render('animals/create', [
+            'especes' => $especes,
+            'utilisateurs' => $utilisateurs,
+            'races' => [],
+            'values' => [
+                'nom' => '',
+                'id_espece' => '',
+                'id_race' => '',
+                'dtn' => '',
+                'poids' => '',
+                'id_utilisateur' => ''
+            ],
+            'errors' => []
+        ]);
+    }
+
+    /**
+     * Traiter l'ajout d'un animal.
+     */
+    public function postCreateAnimal(): void
+    {
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        // Récupérer les données du formulaire.
+        $input = [
+            'nom' => $_POST['nom'] ?? '',
+            'id_espece' => $_POST['id_espece'] ?? '',
+            'id_race' => $_POST['id_race'] ?? '',
+            'dtn' => $_POST['dtn'] ?? '',
+            'poids' => $_POST['poids'] ?? ''
+        ];
+
+        $idUtilisateur = filter_var(
+            $_POST['id_utilisateur'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        // Vérifier que l'identifiant du propriétaire est valide.
+        if ($idUtilisateur === false || $idUtilisateur === null) {
+            $result = [
+                'ok' => false,
+                'errors' => [
+                    'id_utilisateur' => "Veuillez sélectionner un propriétaire valide."
+                ],
+                'values' => $input
+            ];
+        } else {
+            // Appeler le service pour créer l'animal.
+            $result = $this->animalService->createAnimal(
+                $input,
+                $idUtilisateur
+            );
+        }
+
+        // En cas d'erreur, réafficher le formulaire.
+        if (!$result['ok']) {
+            $idEspece = filter_var(
+                $input['id_espece'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            $races = [];
+
+            if ($idEspece !== false && $idEspece > 0) {
+                $races = $this->animalService->getRacesByEspece($idEspece);
+            }
+
+            Flight::render('animals/create', [
+                'especes' => $this->animalService->getAllEspeces(),
+                'utilisateurs' => $this->animalService->getAllUsers(),
+                'races' => $races,
+                'values' => array_merge($input, [
+                    'id_utilisateur' => $_POST['id_utilisateur'] ?? ''
+                ]),
+                'errors' => $result['errors']
+            ]);
+
+            return;
+        }
+
+        // Rediriger après l'ajout réussi.
+        Flight::redirect('/animals');
     }
 
     /**
@@ -78,6 +184,37 @@ class AnimalController
 
         Flight::render('animals/show', [
             'animal' => $animal
+        ]);
+    }
+
+    /**
+     * Récupérer les races d'une espèce pour AJAX.
+     */
+    public function getRacesByEspece(): void
+    {
+        // Récupérer l'identifiant de l'espèce.
+        $idEspece = filter_var(
+            $_GET['id_espece'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
+        // Vérifier l'identifiant.
+        if ($idEspece === false || $idEspece === null || $idEspece <= 0) {
+            Flight::json([
+                'ok' => false,
+                'message' => 'Identifiant de l\'espèce invalide.'
+            ], 400);
+
+            return;
+        }
+
+        // Récupérer les races correspondantes.
+        $races = $this->animalService->getRacesByEspece($idEspece);
+
+        // Retourner les races au format JSON.
+        Flight::json([
+            'ok' => true,
+            'races' => $races
         ]);
     }
 
@@ -158,6 +295,41 @@ class AnimalController
             'animal' => $animal,
             'especes' => $especes,
             'races' => $races,
+            'errors' => $resultat['errors']
+        ]);
+    }
+
+    public function postDeleteAnimal(int $id): void
+    {
+        // Vérifier les droits de l'utilisateur.
+        if (!Authorization::requireRole(['gestionnaire', 'admin'])) {
+            return;
+        }
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton de sécurité invalide.');
+            return;
+        }
+
+        // Demander au service de supprimer l'animal.
+        $resultat = $this->animalService->deleteAnimal($id);
+
+        if ($resultat['ok']) {
+            Flight::redirect('/animals');
+            return;
+        }
+
+        // En cas d'échec, afficher la fiche de l'animal avec l'erreur.
+        $animal = $this->animalService->getAnimalById($id);
+
+        if (!$animal) {
+            Flight::halt(404, 'Animal introuvable.');
+            return;
+        }
+
+        Flight::render('animals/show', [
+            'animal' => $animal,
             'errors' => $resultat['errors']
         ]);
     }

@@ -118,6 +118,7 @@ function e($valeur): string
 
     </form>
 
+    <script src="/js/animal-form.js" defer></script>
 </body>
 
 </html>

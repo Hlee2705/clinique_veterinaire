@@ -1,0 +1,61 @@
+document.addEventListener('DOMContentLoaded', function () {
+
+    const especeSelect = document.getElementById('id_espece');
+    const raceSelect = document.getElementById('id_race');
+
+    // Vérifier que les deux listes existent.
+    if (!especeSelect || !raceSelect) {
+        return;
+    }
+
+    /**
+     * Charger les races correspondant à une espèce.
+     */
+    function chargerRaces(idEspece) {
+
+        // Réinitialiser la liste des races.
+        raceSelect.innerHTML = '<option value="">-- Choisir une race --</option>';
+
+        // Ne rien charger si aucune espèce n'est sélectionnée.
+        if (!idEspece) {
+            return;
+        }
+
+        // Appeler la route AJAX.
+        fetch('/api/especes/' + idEspece + '/races')
+            .then(function (response) {
+                if (!response.ok) {
+                    throw new Error('Erreur lors du chargement des races.');
+                }
+
+                return response.json();
+            })
+            .then(function (data) {
+
+                if (!data.ok) {
+                    throw new Error(data.message || 'Impossible de récupérer les races.');
+                }
+
+                // Ajouter les races récupérées.
+                data.races.forEach(function (race) {
+
+                    const option = document.createElement('option');
+
+                    option.value = race.id;
+                    option.textContent = race.libelle;
+
+                    raceSelect.appendChild(option);
+                });
+
+            })
+            .catch(function (error) {
+                console.error(error);
+            });
+    }
+
+    // Détecter le changement d'espèce.
+    especeSelect.addEventListener('change', function () {
+        chargerRaces(this.value);
+    });
+
+});

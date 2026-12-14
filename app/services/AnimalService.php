@@ -4,11 +4,15 @@ class AnimalService
 {
     private AnimalRepository $animalRepository;
 
-    public function __construct(AnimalRepository $animalRepository)
-    {
-        $this->animalRepository = $animalRepository;
-    }
+    private UserRepository $userRepository;
 
+    public function __construct(
+        AnimalRepository $animalRepository,
+        UserRepository $userRepository
+    ) {
+        $this->animalRepository = $animalRepository;
+        $this->userRepository = $userRepository;
+    }
     /**
      * Récupérer tous les animaux.
      */
@@ -134,6 +138,19 @@ class AnimalService
             ];
         }
 
+        // Vérifier si le propriétaire existe réellement.
+        $utilisateur = $this->userRepository->findById($idUtilisateur);
+
+        if ($utilisateur === false) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'id_utilisateur' => "L'utilisateur sélectionné n'existe pas."
+                ],
+                'values' => $validation['values']
+            ];
+        }
+
         try {
             $idAnimal = $this->animalRepository->create(
                 $validation['values']['nom'],
@@ -149,7 +166,6 @@ class AnimalService
                 'errors' => [],
                 'values' => $validation['values']
             ];
-
         } catch (PDOException $e) {
             return [
                 'ok' => false,
@@ -159,6 +175,14 @@ class AnimalService
                 'values' => $validation['values']
             ];
         }
+    }
+
+    /**
+     * Récupérer tous les utilisateurs pouvant être propriétaires.
+     */
+    public function getAllUsers(): array
+    {
+        return $this->userRepository->findAll();
     }
 
     /**
@@ -196,7 +220,6 @@ class AnimalService
                 'errors' => [],
                 'values' => $validation['values']
             ];
-
         } catch (PDOException $e) {
             return [
                 'ok' => false,
@@ -231,7 +254,6 @@ class AnimalService
                     ? []
                     : ['general' => "La suppression de l'animal a échoué."]
             ];
-
         } catch (RuntimeException $e) {
             return [
                 'ok' => false,
