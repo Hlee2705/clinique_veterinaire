@@ -311,4 +311,102 @@ class CommandeRepository
             throw $e;
         }
     }
+
+    /**
+     * Récupérer les détails d'une consultation par son identifiant.
+     *
+     * Retourne false si la consultation n'existe pas.
+     */
+    public function findDetailById(int $id): array|false
+    {
+        // 1. Informations générales de la consultation.
+        $sqlCommande = "
+        SELECT
+            c.id,
+            c.date,
+            c.total AS total_commande,
+
+            u.id AS id_client,
+            u.email,
+
+            ui.nom,
+            ui.prenom,
+
+            a.id AS id_animal,
+            a.nom AS animal
+
+        FROM commande c
+
+        INNER JOIN utilisateur u
+            ON u.id = c.id_utilisateur
+
+        INNER JOIN utilisateur_info ui
+            ON ui.id = u.id_utilisateur_info
+
+        INNER JOIN animal a
+            ON a.id = c.id_animal
+
+        WHERE c.id = :id
+
+        LIMIT 1
+    ";
+
+        $stmt = $this->pdo->prepare($sqlCommande);
+
+        $stmt->execute([
+            'id' => $id
+        ]);
+
+        $commande = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        // La consultation n'existe pas.
+        if (!$commande) {
+            return false;
+        }
+
+        // 2. Récupérer les prescriptions.
+        $sqlLignes = "
+        SELECT
+            lc.id,
+            lc.quantite,
+            lc.prix_unitaire,
+
+            (lc.quantite * lc.prix_unitaire) AS total_ligne,
+
+            p.id AS id_produit,
+            p.nom_produit,
+
+            cat.libelle AS categorie,
+            n.libelle AS nature
+
+        FROM ligne_commande lc
+
+        INNER JOIN produit p
+            ON p.id = lc.id_produit
+
+        INNER JOIN categorie cat
+            ON cat.id = p.id_categorie
+
+        INNER JOIN nature n
+            ON n.id = cat.id_nature
+
+        WHERE lc.id_commande = :id
+
+        ORDER BY lc.id ASC
+    ";
+
+        $stmtLignes = $this->pdo->prepare($sqlLignes);
+
+        $stmtLignes->execute([
+            'id' => $id
+        ]);
+
+        $lignes = $stmtLignes->fetchAll(PDO::FETCH_ASSOC);
+
+        // 3. Retourner la consultation et ses prescriptions.
+        return [
+            'commande' => $commande,
+            'lignes' => $lignes
+        ];
+    }
 }

@@ -292,4 +292,16 @@ class CommandeService
     {
         return $this->clientRepository->findAnimalsByClient($idClient);
     }
+
+    /**
+     * Récupérer une consultation et ses prescriptions.
+     */
+    public function getCommandeDetail(int $id): array|false
+    {
+        if ($id <= 0) {
+            return false;
+        }
+
+        return $this->commandeRepository->findDetailById($id);
+    }
 }
