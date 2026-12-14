@@ -12,13 +12,17 @@ class CommandeController
 
         $commandeRepository = new CommandeRepository($pdo);
         $clientRepository = new ClientRepository($pdo);
+        $userRepository = new UserRepository($pdo);
 
         $this->commandeService = new CommandeService(
             $commandeRepository,
             $clientRepository
         );
 
-        $this->clientService = new ClientService($clientRepository);
+        $this->clientService = new ClientService(
+            $clientRepository,
+            $userRepository
+        );
     }
 
     /**

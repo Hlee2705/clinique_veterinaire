@@ -47,6 +47,7 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/controllers/ProfileController.php';
 require_once __DIR__ . '/controllers/ProductController.php';
 require_once __DIR__ . '/controllers/AnimalController.php';
+require_once __DIR__ . '/controllers/ClientController.php';
 require_once __DIR__ . '/controllers/CommandeController.php';
 
 
@@ -57,6 +58,8 @@ require_once __DIR__ . '/controllers/CommandeController.php';
 $productController = new ProductController();
 
 $animalController = new AnimalController();
+
+$clientController = new ClientController();
 
 $commandeController = new CommandeController();
 
@@ -85,34 +88,13 @@ Flight::route('POST /logout', ['AuthController', 'logout']);
 // ============================================
 
 // Afficher le profil
-Flight::route('GET /profil', function () {
-
-    if (!Authorization::requireAuthentication()) {
-        return;
-    }
-
-    ProfileController::showProfile();
-});
+Flight::route('GET /profil', ['ProfileController', 'showProfile']);
 
 // Afficher le formulaire de modification
-Flight::route('GET /profil/modifier', function () {
-
-    if (!Authorization::requireAuthentication()) {
-        return;
-    }
-
-    ProfileController::showEditForm();
-});
+Flight::route('GET /profil/modifier', ['ProfileController', 'showEditForm']);
 
 // Traiter la modification
-Flight::route('POST /profil/modifier', function () {
-
-    if (!Authorization::requireAuthentication()) {
-        return;
-    }
-
-    ProfileController::postEditProfile();
-});
+Flight::route('POST /profil/modifier', ['ProfileController', 'postEditProfile']);
 
 
 // ============================================
@@ -136,14 +118,7 @@ Flight::route(
 // 6. ROUTE D'ACCUEIL
 // ============================================
 
-Flight::route('GET /', function () {
-
-    if (!Authorization::requireAuthentication()) {
-        return;
-    }
-
-    Flight::render('home');
-});
+Flight::route('GET /', ['ProfileController', 'showHome']);
 
 
 // ============================================
@@ -151,24 +126,10 @@ Flight::route('GET /', function () {
 // ============================================
 
 // Réservée aux administrateurs
-Flight::route('GET /admin', function () {
-
-    if (!Authorization::requireRole(['admin'])) {
-        return;
-    }
-
-    echo "Bienvenue dans l'espace administrateur.";
-});
+Flight::route('GET /admin', ['ProfileController', 'showAdmin']);
 
 // Réservée aux administrateurs et gestionnaires
-Flight::route('GET /gestion', function () {
-
-    if (!Authorization::requireRole(['admin', 'gestionnaire'])) {
-        return;
-    }
-
-    echo "Bienvenue dans l'espace de gestion.";
-});
+Flight::route('GET /gestion', ['ProfileController', 'showManagement']);
 
 
 // ============================================
@@ -176,129 +137,79 @@ Flight::route('GET /gestion', function () {
 // ============================================
 
 // Récupérer les races d'une espèce (AJAX)
-Flight::route('GET /api/especes/@id/races', function ($id) use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $id = filter_var($id, FILTER_VALIDATE_INT);
-
-    if ($id === false || $id <= 0) {
-        Flight::halt(400, 'Identifiant de l\'espèce invalide.');
-        return;
-    }
-
-    $_GET['id_espece'] = $id;
-
-    $animalController->getRacesByEspece();
-});
+Flight::route('GET /api/especes/@id/races', ['animalController', 'getRacesByEspece']);
 
 // Afficher la liste des animaux
-Flight::route('GET /animals', function () use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $animalController->showAnimals();
-});
-
+Flight::route('GET /animals', ['animalController', 'showAnimals']);
 
 // Afficher le formulaire d'ajout d'un animal
-Flight::route('GET /animals/ajouter', function () use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $animalController->showCreateForm();
-});
-
+Flight::route('GET /animals/ajouter', ['animalController', 'showCreateForm']);
 
 // Enregistrer un nouvel animal
-Flight::route('POST /animals/ajouter', function () use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $animalController->postCreateAnimal();
-});
-
+Flight::route('POST /animals/ajouter', ['animalController', 'postCreateAnimal']);
 
 // Consulter la fiche détaillée d'un animal
-Flight::route('GET /animals/@id', function ($id) use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $id = filter_var($id, FILTER_VALIDATE_INT);
-
-    if ($id === false || $id <= 0) {
-        Flight::halt(400, 'Identifiant invalide.');
-        return;
-    }
-
-    $animalController->showAnimalDetail($id);
-});
-
+Flight::route('GET /animals/@id', ['animalController', 'showAnimalDetail']);
 
 // Afficher le formulaire de modification
-Flight::route('GET /animals/modifier/@id', function ($id) use ($animalController) {
-
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $id = filter_var($id, FILTER_VALIDATE_INT);
-
-    if ($id === false || $id <= 0) {
-        Flight::halt(400, 'Identifiant invalide.');
-        return;
-    }
-
-    $animalController->showEditForm($id);
-});
-
+Flight::route('GET /animals/modifier/@id', ['animalController', 'showEditForm']);
 
 // Enregistrer les modifications
-Flight::route('POST /animals/modifier/@id', function ($id) use ($animalController) {
+Flight::route('POST /animals/modifier/@id', ['animalController', 'postEditAnimal']);
 
-    if (!Authorization::requireRole(['user', 'gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $id = filter_var($id, FILTER_VALIDATE_INT);
-
-    if ($id === false || $id <= 0) {
-        Flight::halt(400, 'Identifiant invalide.');
-        return;
-    }
-
-    $animalController->postEditAnimal($id);
-});
-
-Flight::route('POST /animals/supprimer/@id', function ($id) use ($animalController) {
-
-    if (!Authorization::requireRole(['gestionnaire', 'admin'])) {
-        return;
-    }
-
-    $id = filter_var($id, FILTER_VALIDATE_INT);
-
-    if ($id === false || $id <= 0) {
-        Flight::halt(400, 'Identifiant de l\'animal invalide.');
-        return;
-    }
-
-    $animalController->postDeleteAnimal($id);
-});
+// Supprimer un animal
+Flight::route('POST /animals/supprimer/@id', ['animalController', 'postDeleteAnimal']);
 
 
 // ============================================
-// 9. ROUTES COMMANDES / CONSULTATIONS
+// 9. ROUTES CLIENTS
+// ============================================
+
+// Afficher la liste des clients
+Flight::route(
+    'GET /clients',
+    ['clientController', 'showClients']
+);
+
+// Afficher le formulaire de création
+Flight::route(
+    'GET /clients/ajouter',
+    ['clientController', 'showCreateForm']
+);
+
+// Enregistrer un nouveau client
+Flight::route(
+    'POST /clients/ajouter',
+    ['clientController', 'postCreateClient']
+);
+
+// Afficher le formulaire de modification
+Flight::route(
+    'GET /clients/modifier/@id',
+    ['clientController', 'showEditForm']
+);
+
+// Enregistrer les modifications
+Flight::route(
+    'POST /clients/modifier/@id',
+    ['clientController', 'postEditClient']
+);
+
+// Supprimer un client
+Flight::route(
+    'POST /clients/supprimer/@id',
+    ['clientController', 'postDeleteClient']
+);
+
+// Consulter la fiche détaillée d'un client
+Flight::route(
+    'GET /clients/@id',
+    ['clientController', 'showClientDetail']
+);
+
+
+// ============================================
+// 10. ROUTES COMMANDES / CONSULTATIONS
 // ============================================
 
 // Liste des consultations
