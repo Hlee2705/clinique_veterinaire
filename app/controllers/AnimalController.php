@@ -22,6 +22,7 @@ class AnimalController
      */
     public function showCreateForm(): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
         // Récupérer les espèces disponibles.
         $especes = $this->animalService->getAllEspeces();
 
@@ -50,6 +51,7 @@ class AnimalController
      */
     public function postCreateAnimal(): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
         // Vérifier le jeton CSRF.
         if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
             Flight::halt(403, 'Jeton CSRF invalide.');
@@ -122,6 +124,7 @@ class AnimalController
      */
     public function showAnimals(): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
         // Récupérer les critères de recherche.
         $recherche = trim($_GET['recherche'] ?? '');
 
@@ -172,8 +175,11 @@ class AnimalController
     /**
      * Afficher la fiche détaillée d'un animal.
      */
-    public function showAnimalDetail(int $id): void
+    public function showAnimalDetail(string $id): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
+        $id = $this->validateId($id);
+        if ($id === null) return;
         $animal = $this->animalService->getAnimalById($id);
 
         // Vérifier si l'animal existe.
@@ -190,23 +196,11 @@ class AnimalController
     /**
      * Récupérer les races d'une espèce pour AJAX.
      */
-    public function getRacesByEspece(): void
+    public function getRacesByEspece(string $id): void
     {
-        // Récupérer l'identifiant de l'espèce.
-        $idEspece = filter_var(
-            $_GET['id_espece'] ?? null,
-            FILTER_VALIDATE_INT
-        );
-
-        // Vérifier l'identifiant.
-        if ($idEspece === false || $idEspece === null || $idEspece <= 0) {
-            Flight::json([
-                'ok' => false,
-                'message' => 'Identifiant de l\'espèce invalide.'
-            ], 400);
-
-            return;
-        }
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
+        $idEspece = $this->validateId($id, 'Identifiant de l\'espèce invalide.');
+        if ($idEspece === null) return;
 
         // Récupérer les races correspondantes.
         $races = $this->animalService->getRacesByEspece($idEspece);
@@ -221,8 +215,11 @@ class AnimalController
     /**
      * Afficher le formulaire de modification d'un animal.
      */
-    public function showEditForm(int $id): void
+    public function showEditForm(string $id): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
+        $id = $this->validateId($id);
+        if ($id === null) return;
         $animal = $this->animalService->getAnimalById($id);
 
         // Vérifier si l'animal existe.
@@ -247,8 +244,11 @@ class AnimalController
     /**
      * Traiter la modification d'un animal.
      */
-    public function postEditAnimal(int $id): void
+    public function postEditAnimal(string $id): void
     {
+        if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
+        $id = $this->validateId($id);
+        if ($id === null) return;
         // Vérifier le jeton CSRF.
         if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
             Flight::halt(403, 'Jeton de sécurité invalide.');
@@ -299,12 +299,11 @@ class AnimalController
         ]);
     }
 
-    public function postDeleteAnimal(int $id): void
+    public function postDeleteAnimal(string $id): void
     {
-        // Vérifier les droits de l'utilisateur.
-        if (!Authorization::requireRole(['gestionnaire', 'admin'])) {
-            return;
-        }
+        if (!$this->authorize(['gestionnaire', 'admin'])) return;
+        $id = $this->validateId($id, 'Identifiant de l\'animal invalide.');
+        if ($id === null) return;
 
         // Vérifier le jeton CSRF.
         if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
@@ -332,5 +331,20 @@ class AnimalController
             'animal' => $animal,
             'errors' => $resultat['errors']
         ]);
+    }
+
+    private function authorize(array $roles): bool
+    {
+        return Authorization::requireRole($roles);
+    }
+
+    private function validateId(string $id, string $message = 'Identifiant invalide.'): ?int
+    {
+        $validated = filter_var($id, FILTER_VALIDATE_INT);
+        if ($validated === false || $validated <= 0) {
+            Flight::halt(400, $message);
+            return null;
+        }
+        return $validated;
     }
 }

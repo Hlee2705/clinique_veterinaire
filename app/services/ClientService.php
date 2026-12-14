@@ -1,12 +1,20 @@
 <?php
 
+require_once __DIR__ . '/../repositories/ClientRepository.php';
+require_once __DIR__ . '/../repositories/UserRepository.php';
+require_once __DIR__ . '/UserService.php';
+
 class ClientService
 {
     private ClientRepository $clientRepository;
+    private UserRepository $userRepository;
 
-    public function __construct(ClientRepository $clientRepository)
-    {
+    public function __construct(
+        ClientRepository $clientRepository,
+        UserRepository $userRepository
+    ) {
         $this->clientRepository = $clientRepository;
+        $this->userRepository = $userRepository;
     }
 
     /**
@@ -39,5 +47,118 @@ class ClientService
         }
 
         return $this->clientRepository->findAnimalsByClient($idClient);
+    }
+
+    /**
+     * Créer un nouveau client.
+     */
+    public function createClient(
+        string $nom,
+        string $prenom,
+        string $email,
+        string $password,
+        ?string $adresse = null
+    ): int {
+
+        $userService = new UserService($this->userRepository);
+
+        return $userService->register(
+            $nom,
+            $prenom,
+            $email,
+            $password,
+            $adresse
+        );
+    }
+
+    /**
+     * Modifier les informations d'un client.
+     */
+    public function updateClient(
+        int $idClient,
+        string $nom,
+        string $prenom,
+        string $email,
+        ?string $adresse = null
+    ): bool {
+
+        if ($idClient <= 0) {
+            throw new InvalidArgumentException(
+                "Identifiant du client invalide."
+            );
+        }
+
+        // Vérifier que le client existe.
+        $client = $this->clientRepository->findClientById($idClient);
+
+        if ($client === false) {
+            throw new InvalidArgumentException(
+                "Ce client n'existe pas."
+            );
+        }
+
+        // Nettoyer les données.
+        $nom = trim($nom);
+        $prenom = trim($prenom);
+        $email = trim($email);
+        $adresse = $adresse !== null ? trim($adresse) : null;
+
+        // Vérifier les champs obligatoires.
+        if ($nom === '' || $prenom === '' || $email === '') {
+            throw new InvalidArgumentException(
+                "Le nom, le prénom et l'adresse email sont obligatoires."
+            );
+        }
+
+        // Vérifier le format de l'adresse email.
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            throw new InvalidArgumentException(
+                "L'adresse email n'est pas valide."
+            );
+        }
+
+        // Vérifier que l'email n'est pas utilisé par un autre compte.
+        if (
+            $this->userRepository->emailExistsForAnotherUser(
+                $email,
+                $idClient
+            )
+        ) {
+            throw new InvalidArgumentException(
+                "Cette adresse email est déjà utilisée."
+            );
+        }
+
+        // Modifier les informations.
+        return $this->userRepository->update(
+            $idClient,
+            $nom,
+            $prenom,
+            $email,
+            $adresse
+        );
+    }
+
+    /**
+     * Supprimer un client.
+     */
+    public function deleteClient(int $idClient): bool
+    {
+        if ($idClient <= 0) {
+            throw new InvalidArgumentException(
+                "Identifiant du client invalide."
+            );
+        }
+
+        // Vérifier que le client existe.
+        $client = $this->clientRepository->findClientById($idClient);
+
+        if ($client === false) {
+            throw new InvalidArgumentException(
+                "Ce client n'existe pas."
+            );
+        }
+
+        return $this->clientRepository->deleteClient($idClient);
     }
 }

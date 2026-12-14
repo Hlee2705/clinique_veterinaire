@@ -7,6 +7,7 @@ class ProfileController
      */
     public static function showProfile()
     {
+        if (!Authorization::requireAuthentication()) return;
         // Récupérer l'identifiant de l'utilisateur connecté
         $idUtilisateur = $_SESSION['user']['id'];
 
@@ -35,6 +36,7 @@ class ProfileController
      */
     public static function showEditForm()
     {
+        if (!Authorization::requireAuthentication()) return;
         // Récupérer l'identifiant de l'utilisateur connecté
         $idUtilisateur = $_SESSION['user']['id'];
 
@@ -73,6 +75,7 @@ class ProfileController
      */
     public static function postEditProfile()
     {
+        if (!Authorization::requireAuthentication()) return;
         // Vérifier le jeton CSRF
         $token = Flight::request()->data->csrf_token ?? null;
 
@@ -152,5 +155,23 @@ class ProfileController
                 ]
             ]);
         }
+    }
+
+    public static function showHome(): void
+    {
+        if (!Authorization::requireAuthentication()) return;
+        Flight::render('home');
+    }
+
+    public static function showAdmin(): void
+    {
+        if (!Authorization::requireRole(['admin'])) return;
+        echo "Bienvenue dans l'espace administrateur.";
+    }
+
+    public static function showManagement(): void
+    {
+        if (!Authorization::requireRole(['admin', 'gestionnaire'])) return;
+        echo "Bienvenue dans l'espace de gestion.";
     }
 }
