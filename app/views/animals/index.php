@@ -23,7 +23,7 @@ function e($valeur): string
 
     <p>Consultez et recherchez les animaux enregistrés dans la clinique.</p>
 
-    <!-- Recherche et filtres -->
+    <!-- Recherche, filtres et tri -->
     <form method="GET" action="/animals">
 
         <div>
@@ -68,6 +68,38 @@ function e($valeur): string
                     </option>
                 <?php endforeach; ?>
 
+            </select>
+        </div>
+
+        <div>
+            <label for="tri">Trier par :</label>
+
+            <select id="tri" name="tri">
+                <option value="nom" <?= $tri === 'nom' ? 'selected' : '' ?>>
+                    Nom
+                </option>
+
+                <option value="dtn" <?= $tri === 'dtn' ? 'selected' : '' ?>>
+                    Date de naissance
+                </option>
+
+                <option value="poids" <?= $tri === 'poids' ? 'selected' : '' ?>>
+                    Poids
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label for="ordre">Ordre :</label>
+
+            <select id="ordre" name="ordre">
+                <option value="ASC" <?= $ordre === 'ASC' ? 'selected' : '' ?>>
+                    Croissant
+                </option>
+
+                <option value="DESC" <?= $ordre === 'DESC' ? 'selected' : '' ?>>
+                    Décroissant
+                </option>
             </select>
         </div>
 

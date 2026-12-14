@@ -120,14 +120,16 @@ class AnimalController
     }
 
     /**
-     * Afficher la liste des animaux avec recherche et filtres.
+     * Afficher la liste des animaux avec recherche, filtres et tri.
      */
     public function showAnimals(): void
     {
         if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
+
         // Récupérer les critères de recherche.
         $recherche = trim($_GET['recherche'] ?? '');
 
+        // Récupérer les identifiants des filtres.
         $idEspece = filter_var(
             $_GET['id_espece'] ?? null,
             FILTER_VALIDATE_INT
@@ -147,11 +149,17 @@ class AnimalController
             ? $idRace
             : null;
 
-        // Récupérer les animaux correspondant aux critères.
+        // Récupérer les paramètres de tri.
+        $tri = $_GET['tri'] ?? 'nom';
+        $ordre = $_GET['ordre'] ?? 'ASC';
+
+        // Récupérer les animaux selon les critères sélectionnés.
         $animaux = $this->animalService->searchAnimals(
             $recherche,
             $idEspece,
-            $idRace
+            $idRace,
+            $tri,
+            $ordre
         );
 
         // Récupérer les espèces pour le formulaire de filtrage.
@@ -168,7 +176,9 @@ class AnimalController
             'races' => $races,
             'recherche' => $recherche,
             'idEspece' => $idEspece,
-            'idRace' => $idRace
+            'idRace' => $idRace,
+            'tri' => $tri,
+            'ordre' => $ordre
         ]);
     }
 
