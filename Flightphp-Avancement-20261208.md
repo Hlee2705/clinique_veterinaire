@@ -38,9 +38,9 @@
 |---|---|---|---|
 | 1 | Produits et catégories | En cours | 08/12/26 |
 | 2 | Commandes et lignes de commande | En cours | 08/12/26 |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 3 | Tri, recherche et filtres | En cours | 11/12/26 |
+| 4 | Formulaires complets | En cours | 11/12/26 |
+| 5 | Suppression logique et suppression définitive | En cours | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -70,7 +70,7 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/26 | les deux |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
+| Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | ETU 2 |
 | Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
 | Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
@@ -95,28 +95,32 @@
 | Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
 | Recherche textuelle avec délai de déclenchement | [ ] | … | … |
 | Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | les deux |
+| Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | les deux |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
-
+L'utilisateur choisit une espece ou une race dans le formulaire GET et de la vue animal/index.php.
+Le controlleur AnimalController recupere les parametres id_espece et id_race, puis les transmet à AnimalService.
+AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec les filtres utilisées.
 …
 
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** nombre utilisé
 
 ---
 
 ## Étape 4 : Formulaires complets
 
 - [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
+- [x] Saisie conservée après une erreur
 - [ ] Protection contre le double envoi (bouton désactivé ou jeton)
 - [ ] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription | nom et prenom: au moins 2 caractères, email obligatoire et valide, email unique, mot de passe: au moins 8 caracteres, confiramtion identique au mot de passe | message specifique pour chaque champ |
+| Creation d'un animal | nom, espece, race, date de naissance, poids et propietaire: validation cote serveur, le propietaire doit exister et le poids doit etre positif | message de validation associé au champ |
+| modification d'un animal | verification de l'existence de l'animal et validation de donnees avant modification | liste generale des erreurs dans la vue actuelle |
 
 ---
 
@@ -126,10 +130,10 @@
 - [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
 - [ ] Les listes et les recherches ignorent les lignes supprimées
 - [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
-
+- un animal associé a une commande ne peut pas etre supprimé pour preserver l'historique des commandes.
 …
 
 ---
