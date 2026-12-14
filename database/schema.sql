@@ -99,7 +99,7 @@ CREATE TABLE ligne_commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     id_commande INTEGER NOT NULL,
 		quantite INTEGER NOT NULL DEFAULT 1 CHECK (quantite >= 1),
-    prix REAL NOT NULL CHECK (prix >= 0),
+    prix_unitaire REAL NOT NULL CHECK (prix_unitaire >= 0),
     id_produit INTEGER NOT NULL,
 
     FOREIGN KEY (id_commande) REFERENCES commande(id),
