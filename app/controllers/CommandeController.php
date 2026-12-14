@@ -1,3 +1,4 @@
+
 <?php
 
 class CommandeController
@@ -20,6 +21,9 @@ class CommandeController
         $this->clientService = new ClientService($clientRepository);
     }
 
+    /**
+     * Afficher la liste des commandes.
+     */
     public function showList(): void
     {
         $recherche = trim($_GET['recherche'] ?? '');
@@ -65,6 +69,9 @@ class CommandeController
         ]);
     }
 
+    /**
+     * Afficher le formulaire de création.
+     */
     public function showCreate(): void
     {
         $clients = $this->clientService->getAllClients();
@@ -84,7 +91,7 @@ class CommandeController
                     [
                         'id_produit' => '',
                         'quantite' => 1,
-                        'prix' => ''
+                        'prix_unitaire' => ''
                     ]
                 ]
             ],
@@ -93,6 +100,9 @@ class CommandeController
         ]);
     }
 
+    /**
+     * Traiter la création d'une commande.
+     */
     public function postCreate(): void
     {
         $token = $_POST['submission_token'] ?? '';
@@ -151,13 +161,18 @@ class CommandeController
         ]);
     }
 
+    /**
+     * Récupérer les animaux d'un client (AJAX).
+     */
     public function getAnimalsByClient(int $id): void
     {
         if ($id <= 0 || !$this->clientService->getClientById($id)) {
             Flight::response()->status(404);
+
             Flight::json([
                 'error' => 'Client introuvable.'
             ]);
+
             return;
         }
 
@@ -166,6 +181,9 @@ class CommandeController
         Flight::json($animaux);
     }
 
+    /**
+     * Vérifier le format d'une date.
+     */
     private function isValidDate(string $date): bool
     {
         if ($date === '') {
