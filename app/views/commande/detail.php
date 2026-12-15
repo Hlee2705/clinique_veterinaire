@@ -50,9 +50,19 @@ function formatPrixCommande($prix): string
             </p>
         </div>
 
-        <a href="/commandes" class="btn btn-outline-secondary">
-            Retour aux consultations
-        </a>
+        <div class="d-flex gap-2">
+
+            <a
+                href="/commandes/modifier/<?= (int) $commande['id'] ?>"
+                class="btn btn-primary">
+                Modifier la consultation
+            </a>
+
+            <a href="/commandes" class="btn btn-outline-secondary">
+                Retour aux consultations
+            </a>
+
+        </div>
 
     </div>
 
@@ -173,7 +183,6 @@ function formatPrixCommande($prix): string
                             <tr>
                                 <th>N°</th>
                                 <th>Produit / Service</th>
-                                <th>Nature</th>
                                 <th>Catégorie</th>
                                 <th>Quantité</th>
                                 <th>Prix unitaire</th>
@@ -191,20 +200,22 @@ function formatPrixCommande($prix): string
                                         <?= $index + 1 ?>
                                     </td>
 
+                                    <!-- Produit + nature à côté -->
                                     <td>
                                         <strong>
                                             <?= hCommandeDetail(
                                                 $ligne['nom_produit']
                                             ) ?>
                                         </strong>
+
+                                        <span class="badge bg-secondary ms-2">
+                                            <?= hCommandeDetail(
+                                                $ligne['nature']
+                                            ) ?>
+                                        </span>
                                     </td>
 
-                                    <td>
-                                        <?= hCommandeDetail(
-                                            $ligne['nature']
-                                        ) ?>
-                                    </td>
-
+                                    <!-- Catégorie -->
                                     <td>
                                         <?= hCommandeDetail(
                                             $ligne['categorie']
@@ -246,6 +257,52 @@ function formatPrixCommande($prix): string
     </div>
 
 
+    <!-- Prescriptions par nature -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h5 class="mb-0">
+                Prescriptions par nature
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <?php if (empty($natureCounts)): ?>
+
+                <div class="alert alert-info mb-0">
+                    Aucune prescription enregistrée.
+                </div>
+
+            <?php else: ?>
+
+                <ul class="list-group list-group-flush">
+
+                    <?php foreach ($natureCounts as $nature): ?>
+
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+
+                            <span>
+                                <?= hCommandeDetail($nature['nature']) ?>
+                            </span>
+
+                            <span class="badge bg-info text-dark">
+                                <?= (int) $nature['nombre_prescriptions'] ?>
+                            </span>
+
+                        </li>
+
+                    <?php endforeach; ?>
+
+                </ul>
+
+            <?php endif; ?>
+
+        </div>
+
+    </div>
+
+
     <!-- Récapitulatif financier -->
     <div class="card">
 
@@ -257,16 +314,6 @@ function formatPrixCommande($prix): string
 
         <div class="card-body">
 
-            <?php
-
-            $totalCalcule = 0;
-
-            foreach ($lignes as $ligne) {
-                $totalCalcule += (float) $ligne['total_ligne'];
-            }
-
-            ?>
-
             <div class="d-flex justify-content-between mb-3">
 
                 <span>
@@ -275,18 +322,6 @@ function formatPrixCommande($prix): string
 
                 <strong>
                     <?= count($lignes) ?>
-                </strong>
-
-            </div>
-
-            <div class="d-flex justify-content-between mb-3">
-
-                <span>
-                    Total des prescriptions
-                </span>
-
-                <strong>
-                    <?= formatPrixCommande($totalCalcule) ?>
                 </strong>
 
             </div>
