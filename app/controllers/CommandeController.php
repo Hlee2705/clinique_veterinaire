@@ -5,6 +5,7 @@ class CommandeController
 {
     private CommandeService $commandeService;
     private ClientService $clientService;
+    private NatureService $natureService;
 
     public function __construct()
     {
@@ -13,6 +14,7 @@ class CommandeController
         $commandeRepository = new CommandeRepository($pdo);
         $clientRepository = new ClientRepository($pdo);
         $userRepository = new UserRepository($pdo);
+        $natureRepository = new NatureRepository($pdo);
 
         $this->commandeService = new CommandeService(
             $commandeRepository,
@@ -23,6 +25,8 @@ class CommandeController
             $clientRepository,
             $userRepository
         );
+
+        $this->natureService = new NatureService($natureRepository);
     }
 
     /**
