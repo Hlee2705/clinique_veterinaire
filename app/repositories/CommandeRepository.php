@@ -23,15 +23,108 @@ class CommandeRepository
     }
 
     /**
+     * Construire les conditions de filtre (partagées par la liste et le comptage).
+     *
+     * Filtres : recherche, date_debut, date_fin, total_min, total_max, id_nature
+     */
+    private function buildFilters(array $filtres): array
+    {
+        $sql = '';
+        $parametres = [];
+
+        // Recherche textuelle : client, email, animal, produit prescrit.
+        $recherche = $filtres['recherche'] ?? '';
+
+        if ($recherche !== '') {
+            $sql .= "
+                AND (
+                    ui.nom LIKE :recherche
+                    OR ui.prenom LIKE :recherche
+                    OR (ui.nom || ' ' || ui.prenom) LIKE :recherche
+                    OR (ui.prenom || ' ' || ui.nom) LIKE :recherche
+                    OR u.email LIKE :recherche
+                    OR a.nom LIKE :recherche
+                    OR EXISTS (
+                        SELECT 1
+                        FROM ligne_commande lc_r
+                        INNER JOIN produit p_r
+                            ON p_r.id = lc_r.id_produit
+                        WHERE lc_r.id_commande = c.id
+                            AND p_r.nom_produit LIKE :recherche
+                    )
+                )
+            ";
+
+            $parametres['recherche'] = '%' . $recherche . '%';
+        }
+
+        // Dates.
+        if (($filtres['date_debut'] ?? '') !== '') {
+            $sql .= " AND date(c.date) >= :dateDebut";
+            $parametres['dateDebut'] = $filtres['date_debut'];
+        }
+
+        if (($filtres['date_fin'] ?? '') !== '') {
+            $sql .= " AND date(c.date) <= :dateFin";
+            $parametres['dateFin'] = $filtres['date_fin'];
+        }
+
+        // Total de la consultation (= total des prescriptions).
+        if (($filtres['total_min'] ?? '') !== '') {
+            $sql .= " AND c.total >= CAST(:totalMin AS REAL)";
+            $parametres['totalMin'] = (string) $filtres['total_min'];
+        }
+
+        if (($filtres['total_max'] ?? '') !== '') {
+            $sql .= " AND c.total <= CAST(:totalMax AS REAL)";
+            $parametres['totalMax'] = (string) $filtres['total_max'];
+        }
+
+        // Nature : au moins une prescription de cette nature.
+        if (($filtres['id_nature'] ?? '') !== '') {
+            $sql .= "
+                AND EXISTS (
+                    SELECT 1
+                    FROM ligne_commande lc_n
+                    INNER JOIN produit p_n
+                        ON p_n.id = lc_n.id_produit
+                    INNER JOIN categorie cat_n
+                        ON cat_n.id = p_n.id_categorie
+                    WHERE lc_n.id_commande = c.id
+                        AND cat_n.id_nature = :idNature
+                )
+            ";
+
+            $parametres['idNature'] = (int) $filtres['id_nature'];
+        }
+
+        return [$sql, $parametres];
+    }
+
+    /**
+     * Lier les paramètres de filtre à une requête préparée.
+     */
+    private function bindParametres(PDOStatement $stmt, array $parametres): void
+    {
+        foreach ($parametres as $cle => $valeur) {
+            $stmt->bindValue(
+                ':' . $cle,
+                $valeur,
+                is_int($valeur) ? PDO::PARAM_INT : PDO::PARAM_STR
+            );
+        }
+    }
+
+    /**
      * Rechercher les commandes avec filtres et pagination.
      */
     public function findWithFilters(
-        string $recherche = '',
-        string $dateDebut = '',
-        string $dateFin = '',
+        array $filtres = [],
         int $limit = 10,
         int $offset = 0
     ): array {
+        [$conditions, $parametres] = $this->buildFilters($filtres);
+
         $sql = "
             SELECT
                 c.id,
@@ -45,70 +138,29 @@ class CommandeRepository
                 a.id AS id_animal,
                 a.nom AS animal,
 
-                COALESCE(lc.nombre_prescriptions, 0) AS nombre_prescriptions,
-                COALESCE(lc.total_prescriptions, 0) AS total_prescriptions
-
-            FROM commande c
-
-            INNER JOIN utilisateur u
-                ON u.id = c.id_utilisateur
-
-            INNER JOIN utilisateur_info ui
-                ON ui.id = u.id_utilisateur_info
-
-            INNER JOIN animal a
-                ON a.id = c.id_animal
+                COALESCE(lc.nombre_prescriptions, 0) AS nombre_prescriptions
+            "
+            . self::FROM_CLAUSE . "
 
             LEFT JOIN (
                 SELECT
                     id_commande,
-                    COUNT(*) AS nombre_prescriptions,
-                    SUM(quantite * prix_unitaire) AS total_prescriptions
+                    COUNT(*) AS nombre_prescriptions
                 FROM ligne_commande
                 GROUP BY id_commande
             ) lc
                 ON lc.id_commande = c.id
 
             WHERE 1 = 1
-        ";
+            " . $conditions . "
 
-        $parametres = [];
-
-        if ($recherche !== '') {
-            $sql .= "
-                AND (
-                    ui.nom LIKE :recherche
-                    OR ui.prenom LIKE :recherche
-                    OR u.email LIKE :recherche
-                    OR (ui.nom || ' ' || ui.prenom) LIKE :recherche
-                )
-            ";
-
-            $parametres['recherche'] = '%' . $recherche . '%';
-        }
-
-        // Filtrer à partir d'une date.
-        if ($dateDebut !== '') {
-            $sql .= " AND date(c.date) >= :dateDebut";
-            $parametres['dateDebut'] = $dateDebut;
-        }
-
-        // Filtrer jusqu'à une date.
-        if ($dateFin !== '') {
-            $sql .= " AND date(c.date) <= :dateFin";
-            $parametres['dateFin'] = $dateFin;
-        }
-
-        $sql .= "
             ORDER BY c.date DESC, c.id DESC
             LIMIT :limit OFFSET :offset
         ";
 
         $stmt = $this->pdo->prepare($sql);
 
-        foreach ($parametres as $cle => $valeur) {
-            $stmt->bindValue(':' . $cle, $valeur, PDO::PARAM_STR);
-        }
+        $this->bindParametres($stmt, $parametres);
 
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -121,51 +173,21 @@ class CommandeRepository
     /**
      * Compter les commandes correspondant aux filtres.
      */
-    public function countWithFilters(
-        string $recherche = '',
-        string $dateDebut = '',
-        string $dateFin = ''
-    ): int {
+    public function countWithFilters(array $filtres = []): int
+    {
+        [$conditions, $parametres] = $this->buildFilters($filtres);
+
         $sql = "
             SELECT COUNT(*)
-            FROM commande c
-
-            INNER JOIN utilisateur u
-                ON u.id = c.id_utilisateur
-
-            INNER JOIN utilisateur_info ui
-                ON ui.id = u.id_utilisateur_info
-
+            " . self::FROM_CLAUSE . "
             WHERE 1 = 1
-        ";
-
-        $parametres = [];
-
-        if ($recherche !== '') {
-            $sql .= "
-                AND (
-                    ui.nom LIKE :recherche
-                    OR ui.prenom LIKE :recherche
-                    OR u.email LIKE :recherche
-                    OR (ui.nom || ' ' || ui.prenom) LIKE :recherche
-                )
-            ";
-
-            $parametres['recherche'] = '%' . $recherche . '%';
-        }
-
-        if ($dateDebut !== '') {
-            $sql .= " AND date(c.date) >= :dateDebut";
-            $parametres['dateDebut'] = $dateDebut;
-        }
-
-        if ($dateFin !== '') {
-            $sql .= " AND date(c.date) <= :dateFin";
-            $parametres['dateFin'] = $dateFin;
-        }
+            " . $conditions;
 
         $stmt = $this->pdo->prepare($sql);
-        $stmt->execute($parametres);
+
+        $this->bindParametres($stmt, $parametres);
+
+        $stmt->execute();
 
         return (int) $stmt->fetchColumn();
     }
