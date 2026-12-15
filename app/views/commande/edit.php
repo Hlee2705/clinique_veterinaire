@@ -40,7 +40,9 @@ $catalogueJSON = json_encode(
     JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP
 );
 
-$indexInitial = max(array_keys($valeursLignes)) + 1;
+$indexInitial = empty($valeursLignes)
+    ? 0
+    : max(array_keys($valeursLignes)) + 1;
 
 ?>
 
@@ -64,7 +66,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
 <div class="container">
 
+    <!-- En-tête -->
     <div class="mb-4">
+
         <a
             href="/commandes/<?= (int) $idCommande ?>"
             class="btn btn-outline-secondary btn-sm">
@@ -74,9 +78,14 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
         <h2 class="mt-3">
             Modifier la consultation #<?= (int) $idCommande ?>
         </h2>
-        <p>Modifiez les informations de la consultation et ses prescriptions.</p>
+
+        <p>
+            Modifiez les informations de la consultation et ses prescriptions.
+        </p>
+
     </div>
 
+    <!-- Erreur générale -->
     <?php if (!empty($errors['general'])): ?>
 
         <div class="alert alert-danger">
@@ -95,11 +104,16 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
             name="submission_token"
             value="<?= hCommandeEdit($token) ?>">
 
-        <!-- Informations de la consultation -->
+        <!-- ========================================= -->
+        <!-- INFORMATIONS DE LA CONSULTATION           -->
+        <!-- ========================================= -->
+
         <div class="card mb-4">
 
             <div class="card-header">
-                <h5 class="mb-0">Informations de la consultation</h5>
+                <h5 class="mb-0">
+                    Informations de la consultation
+                </h5>
             </div>
 
             <div class="card-body">
@@ -119,17 +133,22 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                             class="form-select"
                             required>
 
-                            <option value="">Sélectionner un client</option>
+                            <option value="">
+                                Sélectionner un client
+                            </option>
 
                             <?php foreach ($clients as $client): ?>
 
                                 <option
                                     value="<?= (int) $client['id'] ?>"
                                     <?= (string) ($values['id_utilisateur'] ?? '') === (string) $client['id'] ? 'selected' : '' ?>>
+
                                     <?= hCommandeEdit(
                                         $client['nom'] . ' ' . $client['prenom']
                                     ) ?>
+
                                     (<?= hCommandeEdit($client['email']) ?>)
+
                                 </option>
 
                             <?php endforeach; ?>
@@ -137,9 +156,11 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                         </select>
 
                         <?php if (!empty($errors['id_utilisateur'])): ?>
+
                             <div class="text-danger small mt-1">
                                 <?= hCommandeEdit($errors['id_utilisateur']) ?>
                             </div>
+
                         <?php endif; ?>
 
                     </div>
@@ -157,16 +178,20 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                             class="form-select"
                             required>
 
-                            <option value="">Sélectionner un animal</option>
+                            <option value="">
+                                Sélectionner un animal
+                            </option>
 
                             <?php foreach ($animaux as $animal): ?>
 
                                 <option
                                     value="<?= (int) $animal['id'] ?>"
                                     <?= (string) ($values['id_animal'] ?? '') === (string) $animal['id'] ? 'selected' : '' ?>>
+
                                     <?= hCommandeEdit($animal['nom']) ?>
                                     - <?= hCommandeEdit($animal['espece']) ?>
                                     (<?= hCommandeEdit($animal['race']) ?>)
+
                                 </option>
 
                             <?php endforeach; ?>
@@ -174,9 +199,11 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                         </select>
 
                         <?php if (!empty($errors['id_animal'])): ?>
+
                             <div class="text-danger small mt-1">
                                 <?= hCommandeEdit($errors['id_animal']) ?>
                             </div>
+
                         <?php endif; ?>
 
                         <div id="animalMessage" class="form-text">
@@ -203,9 +230,11 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                             required>
 
                         <?php if (!empty($errors['date'])): ?>
+
                             <div class="text-danger small mt-1">
                                 <?= hCommandeEdit($errors['date']) ?>
                             </div>
+
                         <?php endif; ?>
 
                     </div>
@@ -216,24 +245,32 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
         </div>
 
-        <!-- Prescriptions (modification multiple) -->
+        <!-- ========================================= -->
+        <!-- PRESCRIPTIONS                             -->
+        <!-- ========================================= -->
+
         <div class="card mb-4">
 
             <div class="card-header d-flex justify-content-between align-items-center">
 
-                <h5 class="mb-0">Prescriptions</h5>
+                <h5 class="mb-0">
+                    Prescriptions
+                </h5>
 
                 <button
                     type="button"
                     id="addLine"
                     class="btn btn-outline-primary btn-sm">
+
                     + Ajouter une ligne
+
                 </button>
 
             </div>
 
             <div class="card-body">
 
+                <!-- Erreurs générales des prescriptions -->
                 <?php if (!empty($errors['lignes']) && is_string($errors['lignes'])): ?>
 
                     <div class="alert alert-danger">
@@ -247,18 +284,25 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                     <table class="table align-middle mb-0">
 
                         <thead>
+
                             <tr>
+
                                 <th style="width: 45%">
                                     Produit ou service <span class="text-danger">*</span>
                                 </th>
+
                                 <th style="width: 15%">
                                     Quantité <span class="text-danger">*</span>
                                 </th>
+
                                 <th style="width: 25%">
                                     Prix unitaire (facultatif)
                                 </th>
+
                                 <th style="width: 15%"></th>
+
                             </tr>
+
                         </thead>
 
                         <tbody id="lignesContainer">
@@ -267,7 +311,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
                                 <tr class="prescription-row">
 
-                                    <!-- Produit / service -->
+                                    <!-- Produit -->
                                     <td>
 
                                         <input
@@ -290,10 +334,19 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                                     value="<?= (int) $produit['id'] ?>"
                                                     data-prix="<?= hCommandeEdit($produit['prix']) ?>"
                                                     <?= (string) ($ligne['id_produit'] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>>
+
                                                     [<?= hCommandeEdit($produit['nature']) ?> -
                                                     <?= hCommandeEdit($produit['categorie']) ?>]
+
                                                     <?= hCommandeEdit($produit['nom_produit']) ?>
-                                                    (<?= number_format((float) $produit['prix'], 2, ',', ' ') ?>)
+
+                                                    (<?= number_format(
+                                                            (float) $produit['prix'],
+                                                            2,
+                                                            ',',
+                                                            ' '
+                                                        ) ?>)
+
                                                 </option>
 
                                             <?php endforeach; ?>
@@ -301,15 +354,19 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                         </select>
 
                                         <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
+
                                             <div class="text-danger small mt-1">
                                                 <?= hCommandeEdit($ligneErrors[$index]['id_produit']) ?>
                                             </div>
+
                                         <?php endif; ?>
 
                                         <?php if (!empty($ligneErrors[$index]['general'])): ?>
+
                                             <div class="text-danger small mt-1">
                                                 <?= hCommandeEdit($ligneErrors[$index]['general']) ?>
                                             </div>
+
                                         <?php endif; ?>
 
                                     </td>
@@ -328,14 +385,16 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                             required>
 
                                         <?php if (!empty($ligneErrors[$index]['quantite'])): ?>
+
                                             <div class="text-danger small mt-1">
                                                 <?= hCommandeEdit($ligneErrors[$index]['quantite']) ?>
                                             </div>
+
                                         <?php endif; ?>
 
                                     </td>
 
-                                    <!-- Prix unitaire -->
+                                    <!-- Prix -->
                                     <td>
 
                                         <input
@@ -349,9 +408,11 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                             step="0.01">
 
                                         <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
+
                                             <div class="text-danger small mt-1">
                                                 <?= hCommandeEdit($ligneErrors[$index]['prix_unitaire']) ?>
                                             </div>
+
                                         <?php endif; ?>
 
                                     </td>
@@ -362,7 +423,9 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                                         <button
                                             type="button"
                                             class="btn btn-outline-danger btn-sm removeLine w-100">
+
                                             Supprimer
+
                                         </button>
 
                                     </td>
@@ -378,28 +441,38 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                 </div>
 
                 <div class="form-text mt-3">
+
                     Laissez le prix vide pour utiliser automatiquement le prix enregistré dans le catalogue.
+
                     Une ligne supprimée ici est retirée de la consultation à l'enregistrement.
+
                 </div>
 
             </div>
 
         </div>
 
-        <!-- Boutons -->
+        <!-- ========================================= -->
+        <!-- BOUTONS                                   -->
+        <!-- ========================================= -->
+
         <div class="d-flex justify-content-end gap-2 mb-5">
 
             <a
                 href="/commandes/<?= (int) $idCommande ?>"
                 class="btn btn-outline-secondary">
+
                 Annuler
+
             </a>
 
             <button
                 type="submit"
                 id="submitCommande"
                 class="btn btn-primary">
+
                 Enregistrer les modifications
+
             </button>
 
         </div>
@@ -409,224 +482,381 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 </div>
 
 <script>
-    document.addEventListener('DOMContentLoaded', function() {
+    alert("TEST JAVASCRIPT");
+    console.log("JavaScript fonctionne");
+    (function() {
 
-        const form = document.getElementById('commandeForm');
-        const clientSelect = document.getElementById('id_utilisateur');
-        const animalSelect = document.getElementById('id_animal');
-        const animalMessage = document.getElementById('animalMessage');
-        const lignesContainer = document.getElementById('lignesContainer');
-        const addLineButton = document.getElementById('addLine');
-        const submitButton = document.getElementById('submitCommande');
-
-        const catalogue = <?= $catalogueJSON ?: '[]' ?>;
-
-        let index = <?= (int) $indexInitial ?>;
+        'use strict';
 
         /**
-         * Créer les options du catalogue.
-         */
-        function createProductOptions(select) {
-
-            const placeholder = document.createElement('option');
-            placeholder.value = '';
-            placeholder.textContent = 'Sélectionner un produit ou service';
-
-            select.appendChild(placeholder);
-
-            catalogue.forEach(function(produit) {
-
-                const option = document.createElement('option');
-
-                option.value = produit.id;
-                option.dataset.prix = produit.prix;
-
-                option.textContent =
-                    `[${produit.nature} - ${produit.categorie}] ` +
-                    `${produit.nom} (${Number(produit.prix).toFixed(2)})`;
-
-                select.appendChild(option);
-            });
-        }
-
-        /**
-         * Ajouter une nouvelle ligne de prescription.
-         */
-        function addLine() {
-
-            const row = document.createElement('tr');
-            row.className = 'prescription-row';
-
-            // Produit ou service
-            const tdProduit = document.createElement('td');
-
-            const select = document.createElement('select');
-            select.name = `lignes[${index}][id_produit]`;
-            select.className = 'form-select produit-select';
-            select.required = true;
-
-            createProductOptions(select);
-
-            tdProduit.appendChild(select);
-
-            // Quantité
-            const tdQuantite = document.createElement('td');
-
-            const quantite = document.createElement('input');
-            quantite.type = 'number';
-            quantite.name = `lignes[${index}][quantite]`;
-            quantite.className = 'form-control';
-            quantite.value = '1';
-            quantite.min = '1';
-            quantite.max = '9999';
-            quantite.step = '1';
-            quantite.required = true;
-
-            tdQuantite.appendChild(quantite);
-
-            // Prix unitaire (facultatif)
-            const tdPrix = document.createElement('td');
-
-            const prix = document.createElement('input');
-            prix.type = 'number';
-            prix.name = `lignes[${index}][prix_unitaire]`;
-            prix.className = 'form-control';
-            prix.placeholder = 'Prix du catalogue si vide';
-            prix.min = '0';
-            prix.max = '999999999.99';
-            prix.step = '0.01';
-
-            tdPrix.appendChild(prix);
-
-            // Suppression
-            const tdAction = document.createElement('td');
-
-            const bouton = document.createElement('button');
-            bouton.type = 'button';
-            bouton.className = 'btn btn-outline-danger btn-sm removeLine w-100';
-            bouton.textContent = 'Supprimer';
-
-            tdAction.appendChild(bouton);
-
-            row.append(tdProduit, tdQuantite, tdPrix, tdAction);
-
-            lignesContainer.appendChild(row);
-
-            index++;
-        }
-
-        addLineButton.addEventListener('click', addLine);
-
-        /**
-         * Supprimer une ligne.
+         * Initialisation de la page.
          *
-         * On garde toujours au moins une prescription.
-         * Une ligne existante retirée du formulaire est supprimée
-         * de la base à l'enregistrement.
+         * Fonctionne aussi lorsque le document est déjà chargé.
          */
-        lignesContainer.addEventListener('click', function(event) {
+        function initCommandeEdit() {
 
-            const button = event.target.closest('.removeLine');
+            console.log('Initialisation de la page de modification.');
 
-            if (!button) {
-                return;
-            }
+            const form = document.getElementById('commandeForm');
+            const clientSelect = document.getElementById('id_utilisateur');
+            const animalSelect = document.getElementById('id_animal');
+            const animalMessage = document.getElementById('animalMessage');
+            const lignesContainer = document.getElementById('lignesContainer');
+            const addLineButton = document.getElementById('addLine');
+            const submitButton = document.getElementById('submitCommande');
 
-            const rows = lignesContainer.querySelectorAll('.prescription-row');
-
-            if (rows.length <= 1) {
-                alert('Une consultation doit contenir au moins une prescription.');
-                return;
-            }
-
-            button.closest('.prescription-row').remove();
-        });
-
-        /**
-         * Récupérer les animaux du client sélectionné.
-         */
-        clientSelect.addEventListener('change', async function() {
-
-            const idClient = this.value;
-
-            animalSelect.innerHTML = '<option value="">Chargement...</option>';
-            animalSelect.disabled = true;
-
-            if (!idClient) {
-
-                animalSelect.innerHTML = '<option value="">Sélectionner un animal</option>';
-                animalSelect.disabled = false;
-                animalMessage.textContent = 'Sélectionnez d’abord un client.';
-
-                return;
-            }
-
-            try {
-
-                const response = await fetch(
-                    `/api/clients/${encodeURIComponent(idClient)}/animaux`
+            // Vérifier les éléments indispensables.
+            if (
+                !form ||
+                !clientSelect ||
+                !animalSelect ||
+                !animalMessage ||
+                !lignesContainer ||
+                !addLineButton ||
+                !submitButton
+            ) {
+                console.error(
+                    'Erreur : certains éléments HTML sont introuvables.', {
+                        form,
+                        clientSelect,
+                        animalSelect,
+                        animalMessage,
+                        lignesContainer,
+                        addLineButton,
+                        submitButton
+                    }
                 );
 
-                if (!response.ok) {
-                    throw new Error('Impossible de récupérer les animaux.');
-                }
-
-                const animaux = await response.json();
-
-                animalSelect.innerHTML = '<option value="">Sélectionner un animal</option>';
-
-                if (animaux.length === 0) {
-
-                    animalMessage.textContent = 'Ce client ne possède aucun animal enregistré.';
-
-                } else {
-
-                    animaux.forEach(function(animal) {
-
-                        const option = document.createElement('option');
-
-                        option.value = animal.id;
-
-                        option.textContent =
-                            `${animal.nom} - ${animal.espece} (${animal.race})`;
-
-                        animalSelect.appendChild(option);
-                    });
-
-                    animalMessage.textContent = `${animaux.length} animal(aux) trouvé(s).`;
-                }
-
-            } catch (error) {
-
-                animalSelect.innerHTML = '<option value="">Erreur de chargement</option>';
-                animalMessage.textContent = error.message;
-
-            } finally {
-
-                animalSelect.disabled = false;
+                return;
             }
-        });
+
+            // Catalogue des produits.
+            const catalogue = <?= $catalogueJSON ?: '[]' ?>;
+
+            // Index des nouvelles lignes.
+            let index = <?= (int) $indexInitial ?>;
+
+            console.log('Catalogue chargé :', catalogue.length, 'produit(s).');
+
+            /**
+             * Créer les options du catalogue.
+             */
+            function createProductOptions(select) {
+
+                const placeholder = document.createElement('option');
+
+                placeholder.value = '';
+                placeholder.textContent = 'Sélectionner un produit ou service';
+
+                select.appendChild(placeholder);
+
+                catalogue.forEach(function(produit) {
+
+                    const option = document.createElement('option');
+
+                    option.value = produit.id;
+                    option.dataset.prix = produit.prix;
+
+                    option.textContent =
+                        `[${produit.nature} - ${produit.categorie}] ` +
+                        `${produit.nom} (${Number(produit.prix).toFixed(2)})`;
+
+                    select.appendChild(option);
+
+                });
+
+            }
+
+            /**
+             * Ajouter une nouvelle ligne de prescription.
+             */
+            function addLine() {
+
+                console.log('Ajout d’une nouvelle ligne.');
+
+                const currentIndex = index++;
+
+                const row = document.createElement('tr');
+
+                row.className = 'prescription-row';
+
+                // -----------------------------------------
+                // Produit ou service
+                // -----------------------------------------
+
+                const tdProduit = document.createElement('td');
+
+                // Identifiant de la ligne existante.
+                const idLigne = document.createElement('input');
+
+                idLigne.type = 'hidden';
+                idLigne.name = `lignes[${currentIndex}][id_ligne]`;
+                idLigne.value = '';
+
+                tdProduit.appendChild(idLigne);
+
+                // Sélection du produit.
+                const select = document.createElement('select');
+
+                select.name = `lignes[${currentIndex}][id_produit]`;
+                select.className = 'form-select produit-select';
+                select.required = true;
+
+                createProductOptions(select);
+
+                tdProduit.appendChild(select);
+
+                // -----------------------------------------
+                // Quantité
+                // -----------------------------------------
+
+                const tdQuantite = document.createElement('td');
+
+                const quantite = document.createElement('input');
+
+                quantite.type = 'number';
+                quantite.name = `lignes[${currentIndex}][quantite]`;
+                quantite.className = 'form-control';
+                quantite.value = '1';
+                quantite.min = '1';
+                quantite.max = '9999';
+                quantite.step = '1';
+                quantite.required = true;
+
+                tdQuantite.appendChild(quantite);
+
+                // -----------------------------------------
+                // Prix unitaire
+                // -----------------------------------------
+
+                const tdPrix = document.createElement('td');
+
+                const prix = document.createElement('input');
+
+                prix.type = 'number';
+                prix.name = `lignes[${currentIndex}][prix_unitaire]`;
+                prix.className = 'form-control';
+                prix.placeholder = 'Prix du catalogue si vide';
+                prix.min = '0';
+                prix.max = '999999999.99';
+                prix.step = '0.01';
+
+                tdPrix.appendChild(prix);
+
+                // -----------------------------------------
+                // Suppression
+                // -----------------------------------------
+
+                const tdAction = document.createElement('td');
+
+                const bouton = document.createElement('button');
+
+                bouton.type = 'button';
+                bouton.className =
+                    'btn btn-outline-danger btn-sm removeLine w-100';
+
+                bouton.textContent = 'Supprimer';
+
+                tdAction.appendChild(bouton);
+
+                // -----------------------------------------
+                // Assemblage de la ligne
+                // -----------------------------------------
+
+                row.append(
+                    tdProduit,
+                    tdQuantite,
+                    tdPrix,
+                    tdAction
+                );
+
+                lignesContainer.appendChild(row);
+
+                console.log('Nouvelle ligne ajoutée :', currentIndex);
+
+            }
+
+            /**
+             * Événement : ajouter une ligne.
+             */
+            addLineButton.addEventListener('click', function(event) {
+
+                event.preventDefault();
+
+                addLine();
+
+            });
+
+            /**
+             * Événement : supprimer une ligne.
+             *
+             * La délégation permet de gérer également
+             * les boutons créés dynamiquement.
+             */
+            lignesContainer.addEventListener('click', function(event) {
+
+                const button = event.target.closest('.removeLine');
+
+                if (!button) {
+                    return;
+                }
+
+                const rows = lignesContainer.querySelectorAll('.prescription-row');
+
+                if (rows.length <= 1) {
+
+                    alert(
+                        'Une consultation doit contenir au moins une prescription.'
+                    );
+
+                    return;
+                }
+
+                const row = button.closest('.prescription-row');
+
+                if (row) {
+                    row.remove();
+                }
+
+                console.log('Ligne supprimée.');
+
+            });
+
+            /**
+             * Récupérer les animaux du client sélectionné.
+             */
+            clientSelect.addEventListener('change', async function() {
+
+                const idClient = this.value;
+
+                animalSelect.innerHTML =
+                    '<option value="">Chargement...</option>';
+
+                animalSelect.disabled = true;
+
+                if (!idClient) {
+
+                    animalSelect.innerHTML =
+                        '<option value="">Sélectionner un animal</option>';
+
+                    animalSelect.disabled = false;
+
+                    animalMessage.textContent =
+                        'Sélectionnez d’abord un client.';
+
+                    return;
+                }
+
+                try {
+
+                    const response = await fetch(
+                        `/api/clients/${encodeURIComponent(idClient)}/animaux`
+                    );
+
+                    if (!response.ok) {
+                        throw new Error(
+                            'Impossible de récupérer les animaux.'
+                        );
+                    }
+
+                    const animaux = await response.json();
+
+                    animalSelect.innerHTML =
+                        '<option value="">Sélectionner un animal</option>';
+
+                    if (!Array.isArray(animaux)) {
+                        throw new Error('Réponse API invalide.');
+                    }
+
+                    if (animaux.length === 0) {
+
+                        animalMessage.textContent =
+                            'Ce client ne possède aucun animal enregistré.';
+
+                    } else {
+
+                        animaux.forEach(function(animal) {
+
+                            const option = document.createElement('option');
+
+                            option.value = animal.id;
+
+                            option.textContent =
+                                `${animal.nom} - ${animal.espece} (${animal.race})`;
+
+                            animalSelect.appendChild(option);
+
+                        });
+
+                        animalMessage.textContent =
+                            `${animaux.length} animal(aux) trouvé(s).`;
+
+                    }
+
+                } catch (error) {
+
+                    console.error('Erreur de chargement des animaux :', error);
+
+                    animalSelect.innerHTML =
+                        '<option value="">Erreur de chargement</option>';
+
+                    animalMessage.textContent = error.message;
+
+                } finally {
+
+                    animalSelect.disabled = false;
+
+                }
+
+            });
+
+            /**
+             * Événement : soumission du formulaire.
+             *
+             * Évite les doubles soumissions.
+             */
+            form.addEventListener('submit', function(event) {
+
+                if (!form.checkValidity()) {
+                    return;
+                }
+
+                if (form.dataset.submitting === 'true') {
+
+                    event.preventDefault();
+
+                    return;
+                }
+
+                form.dataset.submitting = 'true';
+
+                submitButton.disabled = true;
+
+                submitButton.textContent = 'Enregistrement...';
+
+            });
+
+            console.log('Tous les événements ont été initialisés.');
+
+        }
 
         /**
-         * Éviter plusieurs soumissions du formulaire.
+         * Détecter si le DOM est déjà chargé.
          */
-        form.addEventListener('submit', function(event) {
+        if (document.readyState === 'loading') {
 
-            if (!form.checkValidity()) {
-                return;
-            }
+            document.addEventListener(
+                'DOMContentLoaded',
+                initCommandeEdit, {
+                    once: true
+                }
+            );
 
-            if (form.dataset.submitting === 'true') {
-                event.preventDefault();
-                return;
-            }
+        } else {
 
-            form.dataset.submitting = 'true';
+            initCommandeEdit();
 
-            submitButton.disabled = true;
-            submitButton.textContent = 'Enregistrement...';
+        }
 
-        });
-
-    });
+    })();
 </script>
