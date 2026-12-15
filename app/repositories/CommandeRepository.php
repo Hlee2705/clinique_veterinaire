@@ -347,6 +347,144 @@ class CommandeRepository
     }
 
     /**
+     * Modifier une commande et ses lignes.
+     *
+     * - ligne avec id_ligne existant  -> mise à jour
+     * - ligne sans id_ligne           -> insertion
+     * - ligne existante non envoyée   -> suppression
+     */
+    public function update(
+        int $id,
+        int $idClient,
+        int $idAnimal,
+        string $date,
+        array $lignes
+    ): void {
+        try {
+            $this->pdo->beginTransaction();
+
+            // 1. Informations générales.
+            $stmt = $this->pdo->prepare("
+                UPDATE commande
+                SET
+                    id_utilisateur = :idClient,
+                    id_animal = :idAnimal,
+                    date = :date
+                WHERE id = :id
+            ");
+
+            $stmt->execute([
+                'idClient' => $idClient,
+                'idAnimal' => $idAnimal,
+                'date' => $date,
+                'id' => $id
+            ]);
+
+            // 2. Lignes actuellement enregistrées.
+            $stmtExistantes = $this->pdo->prepare("
+                SELECT id
+                FROM ligne_commande
+                WHERE id_commande = :id
+            ");
+
+            $stmtExistantes->execute(['id' => $id]);
+
+            $idsExistants = array_map(
+                'intval',
+                $stmtExistantes->fetchAll(PDO::FETCH_COLUMN)
+            );
+
+            $stmtUpdate = $this->pdo->prepare("
+                UPDATE ligne_commande
+                SET
+                    quantite = :quantite,
+                    prix_unitaire = :prixUnitaire,
+                    id_produit = :idProduit
+                WHERE id = :idLigne
+                    AND id_commande = :idCommande
+            ");
+
+            $stmtInsert = $this->pdo->prepare("
+                INSERT INTO ligne_commande (
+                    id_commande,
+                    quantite,
+                    prix_unitaire,
+                    id_produit
+                )
+                VALUES (
+                    :idCommande,
+                    :quantite,
+                    :prixUnitaire,
+                    :idProduit
+                )
+            ");
+
+            $idsConserves = [];
+            $total = 0;
+
+            // 3. Mise à jour / insertion.
+            foreach ($lignes as $ligne) {
+                $idLigne = $ligne['id_ligne'] ?? null;
+
+                if ($idLigne !== null && in_array($idLigne, $idsExistants, true)) {
+                    $stmtUpdate->execute([
+                        'quantite' => $ligne['quantite'],
+                        'prixUnitaire' => $ligne['prix_unitaire'],
+                        'idProduit' => $ligne['id_produit'],
+                        'idLigne' => $idLigne,
+                        'idCommande' => $id
+                    ]);
+
+                    $idsConserves[] = $idLigne;
+                } else {
+                    $stmtInsert->execute([
+                        'idCommande' => $id,
+                        'quantite' => $ligne['quantite'],
+                        'prixUnitaire' => $ligne['prix_unitaire'],
+                        'idProduit' => $ligne['id_produit']
+                    ]);
+                }
+
+                $total += $ligne['quantite'] * $ligne['prix_unitaire'];
+            }
+
+            // 4. Suppression des lignes retirées du formulaire.
+            $stmtDelete = $this->pdo->prepare("
+                DELETE FROM ligne_commande
+                WHERE id = :idLigne
+                    AND id_commande = :idCommande
+            ");
+
+            foreach (array_diff($idsExistants, $idsConserves) as $idLigne) {
+                $stmtDelete->execute([
+                    'idLigne' => $idLigne,
+                    'idCommande' => $id
+                ]);
+            }
+
+            // 5. Recalcul du total.
+            $stmtTotal = $this->pdo->prepare("
+                UPDATE commande
+                SET total = :total
+                WHERE id = :id
+            ");
+
+            $stmtTotal->execute([
+                'total' => $total,
+                'id' => $id
+            ]);
+
+            $this->pdo->commit();
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
      * Récupérer les détails d'une consultation par son identifiant.
      *
      * Retourne false si la consultation n'existe pas.
