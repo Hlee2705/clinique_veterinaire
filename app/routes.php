@@ -234,6 +234,18 @@ Flight::route(
     ['commandeController', 'postCreate']
 );
 
+// Formulaire de modification d'une consultation
+Flight::route(
+    'GET /commandes/modifier/@id:[0-9]+',
+    ['commandeController', 'showEdit']
+);
+
+// Enregistrement de la modification
+Flight::route(
+    'POST /commandes/modifier/@id:[0-9]+',
+    ['commandeController', 'postEdit']
+);
+
 // Consulter la fiche détaillée d'une consultation.
 Flight::route(
     'GET /commandes/@id',
