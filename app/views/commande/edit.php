@@ -683,6 +683,8 @@ $indexInitial = empty($valeursLignes)
 
                 event.preventDefault();
 
+                console.log("Ca marche!");
+
                 addLine();
 
             });
