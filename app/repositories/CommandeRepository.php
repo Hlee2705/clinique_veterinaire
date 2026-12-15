@@ -4,6 +4,18 @@
 class CommandeRepository
 {
     private PDO $pdo;
+    private const FROM_CLAUSE = "
+        FROM commande c
+
+        INNER JOIN utilisateur u
+            ON u.id = c.id_utilisateur
+
+        INNER JOIN utilisateur_info ui
+            ON ui.id = u.id_utilisateur_info
+
+        INNER JOIN animal a
+            ON a.id = c.id_animal
+    ";
 
     public function __construct(PDO $pdo)
     {
