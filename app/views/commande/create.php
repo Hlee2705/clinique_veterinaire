@@ -303,7 +303,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                             <div class="col-md-3">
 
                                 <label class="form-label">
-                                    Prix unitaire
+                                    Prix unitaire (facultatif)
                                 </label>
 
                                 <input
@@ -448,7 +448,7 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
                 </div>
 
                 <div class="col-md-3">
-                    <label class="form-label">Prix unitaire</label>
+                    <label class="form-label">Prix unitaire (facultatif)</label>
                     <input
                         type="number"
                         name="lignes[${index}][prix_unitaire]"
