@@ -455,56 +455,60 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
         function addLine() {
 
             const row = document.createElement('tr');
-
             row.className = 'prescription-row';
 
-            row.innerHTML = `
-                <td>
-                    <select
-                        name="lignes[${index}][id_produit]"
-                        class="form-select produit-select"
-                        required
-                    ></select>
-                </td>
+            // Produit ou service
+            const tdProduit = document.createElement('td');
 
-                <td>
-                    <input
-                        type="number"
-                        name="lignes[${index}][quantite]"
-                        class="form-control"
-                        value="1"
-                        min="1"
-                        max="9999"
-                        step="1"
-                        required
-                    >
-                </td>
-
-                <td>
-                    <input
-                        type="number"
-                        name="lignes[${index}][prix_unitaire]"
-                        class="form-control"
-                        placeholder="Prix du catalogue si vide"
-                        min="0"
-                        max="999999999.99"
-                        step="0.01"
-                    >
-                </td>
-
-                <td>
-                    <button
-                        type="button"
-                        class="btn btn-outline-danger btn-sm removeLine w-100"
-                    >
-                        Supprimer
-                    </button>
-                </td>
-            `;
-
-            const select = row.querySelector('.produit-select');
+            const select = document.createElement('select');
+            select.name = `lignes[${index}][id_produit]`;
+            select.className = 'form-select produit-select';
+            select.required = true;
 
             createProductOptions(select);
+
+            tdProduit.appendChild(select);
+
+            // Quantité
+            const tdQuantite = document.createElement('td');
+
+            const quantite = document.createElement('input');
+            quantite.type = 'number';
+            quantite.name = `lignes[${index}][quantite]`;
+            quantite.className = 'form-control';
+            quantite.value = '1';
+            quantite.min = '1';
+            quantite.max = '9999';
+            quantite.step = '1';
+            quantite.required = true;
+
+            tdQuantite.appendChild(quantite);
+
+            // Prix unitaire (facultatif)
+            const tdPrix = document.createElement('td');
+
+            const prix = document.createElement('input');
+            prix.type = 'number';
+            prix.name = `lignes[${index}][prix_unitaire]`;
+            prix.className = 'form-control';
+            prix.placeholder = 'Prix du catalogue si vide';
+            prix.min = '0';
+            prix.max = '999999999.99';
+            prix.step = '0.01';
+
+            tdPrix.appendChild(prix);
+
+            // Suppression
+            const tdAction = document.createElement('td');
+
+            const bouton = document.createElement('button');
+            bouton.type = 'button';
+            bouton.className = 'btn btn-outline-danger btn-sm removeLine w-100';
+            bouton.textContent = 'Supprimer';
+
+            tdAction.appendChild(bouton);
+
+            row.append(tdProduit, tdQuantite, tdPrix, tdAction);
 
             lignesContainer.appendChild(row);
 
