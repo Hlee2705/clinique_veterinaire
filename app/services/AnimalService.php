@@ -22,17 +22,21 @@ class AnimalService
     }
 
     /**
-     * Rechercher et filtrer les animaux.
+     * Rechercher, filtrer et trier les animaux.
      */
     public function searchAnimals(
         string $recherche = '',
         ?int $idEspece = null,
-        ?int $idRace = null
+        ?int $idRace = null,
+        string $tri = 'nom',
+        string $ordre = 'ASC'
     ): array {
         return $this->animalRepository->findWithFilters(
             $recherche,
             $idEspece,
-            $idRace
+            $idRace,
+            $tri,
+            $ordre
         );
     }
 

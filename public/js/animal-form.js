@@ -1,5 +1,37 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+    // ==========================================
+    // RECHERCHE TEXTUELLE AVEC DÉLAI
+    // ==========================================
+
+    const formulaire = document.querySelector('form[action="/animals"]');
+    const rechercheInput = document.getElementById('recherche');
+
+    if (formulaire && rechercheInput) {
+
+        let delaiRecherche = null;
+
+        rechercheInput.addEventListener('input', function () {
+
+            // Annuler le délai précédent.
+            clearTimeout(delaiRecherche);
+
+            // Attendre 500 ms après la dernière frappe.
+            delaiRecherche = setTimeout(function () {
+
+                formulaire.submit();
+
+            }, 500);
+
+        });
+
+    }
+
+
+    // ==========================================
+    // CHARGEMENT DES RACES SELON L'ESPÈCE
+    // ==========================================
+
     const especeSelect = document.getElementById('id_espece');
     const raceSelect = document.getElementById('id_race');
 

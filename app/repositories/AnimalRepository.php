@@ -73,13 +73,33 @@ class AnimalRepository
     }
 
     /**
-     * Rechercher et filtrer les animaux.
+     * Rechercher, filtrer et trier les animaux.
      */
     public function findWithFilters(
         string $recherche = '',
         ?int $idEspece = null,
-        ?int $idRace = null
+        ?int $idRace = null,
+        string $tri = 'nom',
+        string $ordre = 'ASC'
     ): array {
+
+        // Définir les colonnes autorisées pour le tri.
+        $colonnesAutorisees = [
+            'nom' => 'a.nom',
+            'dtn' => 'a.dtn',
+            'poids' => 'a.poids'
+        ];
+
+        // Vérifier le critère de tri.
+        if (!array_key_exists($tri, $colonnesAutorisees)) {
+            $tri = 'nom';
+        }
+
+        // Vérifier le sens du tri.
+        $ordre = strtoupper($ordre) === 'DESC' ? 'DESC' : 'ASC';
+
+        $colonneTri = $colonnesAutorisees[$tri];
+
         $sql = "
         SELECT
             a.id,
@@ -100,25 +120,26 @@ class AnimalRepository
 
         $parametres = [];
 
-        // Recherche par nom de l'animal
+        // Recherche par nom de l'animal.
         if ($recherche !== '') {
             $sql .= " AND a.nom LIKE :recherche";
             $parametres['recherche'] = '%' . $recherche . '%';
         }
 
-        // Filtrer par espèce
+        // Filtrer par espèce.
         if ($idEspece !== null) {
             $sql .= " AND e.id = :idEspece";
             $parametres['idEspece'] = $idEspece;
         }
 
-        // Filtrer par race
+        // Filtrer par race.
         if ($idRace !== null) {
             $sql .= " AND r.id = :idRace";
             $parametres['idRace'] = $idRace;
         }
 
-        $sql .= " ORDER BY a.id DESC";
+        // Ajouter le tri.
+        $sql .= " ORDER BY $colonneTri $ordre";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($parametres);
