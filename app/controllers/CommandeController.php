@@ -234,8 +234,10 @@ class CommandeController
     /**
      * Afficher le formulaire de modification.
      */
-    public function showEdit(int $id): void
+    public function showEdit($id): void
     {
+        $id = (int) $id;
+
         $resultat = $this->commandeService->getCommandeForEdit($id);
 
         if ($resultat === false) {
@@ -263,11 +265,12 @@ class CommandeController
     /**
      * Traiter la modification d'une commande.
      */
-    public function postEdit(int $id): void
+    public function postEdit($id): void
     {
+        $id = (int) $id;
+
         $token = $_POST['submission_token'] ?? '';
 
-        // Vérifier le jeton anti-double soumission.
         if (
             empty($_SESSION['commande_edit_token'])
             || !is_string($token)
