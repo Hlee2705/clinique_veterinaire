@@ -18,6 +18,8 @@ require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/repositories/CommandeRepository.php';
 require_once __DIR__ . '/repositories/CategorieRepository.php';
 require_once __DIR__ . '/repositories/ProductRepository.php';
+require_once __DIR__ . '/repositories/NatureRepository.php';
+require_once __DIR__ . '/repositories/StatutRepository.php';
 
 
 // ============================================
