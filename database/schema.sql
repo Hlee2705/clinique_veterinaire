@@ -64,6 +64,11 @@ CREATE TABLE propriete (
     UNIQUE (id_utilisateur, id_animal)
 );
 
+CREATE TABLE nature (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL UNIQUE
+);
+
 -- Catégories
 CREATE TABLE categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -104,9 +109,4 @@ CREATE TABLE ligne_commande (
 
     FOREIGN KEY (id_commande) REFERENCES commande(id),
     FOREIGN KEY (id_produit) REFERENCES produit(id)
-);
-
-CREATE TABLE nature (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    libelle TEXT NOT NULL UNIQUE
 );
