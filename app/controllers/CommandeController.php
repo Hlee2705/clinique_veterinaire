@@ -237,22 +237,19 @@ class CommandeController
      */
     public function showDetail(int $id): void
     {
-        // Récupérer la consultation.
         $resultat = $this->commandeService->getCommandeDetail($id);
 
-        // Vérifier son existence.
         if ($resultat === false) {
             Flight::response()->status(404);
-
             Flight::render('errors/404');
-
             return;
         }
 
-        // Afficher la fiche.
         Flight::render('commande/detail', [
             'commande' => $resultat['commande'],
-            'lignes' => $resultat['lignes']
+            'lignes' => $resultat['lignes'],
+            'natureCounts' => $this->natureService
+                ->getPrescriptionCountsByCommande($id)
         ]);
     }
 }
