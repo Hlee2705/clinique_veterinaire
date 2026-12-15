@@ -54,7 +54,7 @@ function hCommande($value): string
             <div class="col-md-4">
 
                 <label for="recherche" class="form-label">
-                    Rechercher un client
+                    Recherche
                 </label>
 
                 <input
@@ -62,9 +62,73 @@ function hCommande($value): string
                     id="recherche"
                     name="recherche"
                     class="form-control"
-                    placeholder="Nom, prénom ou email..."
+                    placeholder="Client, email, animal ou produit..."
                     value="<?= hCommande($recherche) ?>"
                     maxlength="100">
+
+            </div>
+
+
+            <div class="col-md-4">
+
+                <label for="id_nature" class="form-label">
+                    Nature des prescriptions
+                </label>
+
+                <select
+                    id="id_nature"
+                    name="id_nature"
+                    class="form-select">
+
+                    <option value="">Toutes</option>
+
+                    <?php foreach ($natures as $nature): ?>
+
+                        <option
+                            value="<?= (int) $nature['id'] ?>"
+                            <?= (string) $idNature === (string) $nature['id'] ? 'selected' : '' ?>>
+                            <?= hCommande($nature['libelle']) ?>
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+            </div>
+
+
+            <div class="col-md-2">
+
+                <label for="total_min" class="form-label">
+                    Total min (Ar)
+                </label>
+
+                <input
+                    type="number"
+                    id="total_min"
+                    name="total_min"
+                    class="form-control"
+                    value="<?= hCommande($totalMin) ?>"
+                    min="0"
+                    step="0.01">
+
+            </div>
+
+
+            <div class="col-md-2">
+
+                <label for="total_max" class="form-label">
+                    Total max (Ar)
+                </label>
+
+                <input
+                    type="number"
+                    id="total_max"
+                    name="total_max"
+                    class="form-control"
+                    value="<?= hCommande($totalMax) ?>"
+                    min="0"
+                    step="0.01">
 
             </div>
 
@@ -105,30 +169,25 @@ function hCommande($value): string
             </div>
 
 
-            <div class="col-md-2 d-flex align-items-end">
+            <div class="col-md-6 d-flex align-items-end gap-2">
 
                 <button
                     type="submit"
-                    class="btn btn-primary w-100">
+                    class="btn btn-primary">
 
                     Rechercher
 
                 </button>
 
+                <a
+                    href="/commandes"
+                    class="btn btn-outline-secondary">
+
+                    Réinitialiser
+
+                </a>
+
             </div>
-
-        </div>
-
-
-        <div class="mt-3">
-
-            <a
-                href="/commandes"
-                class="btn btn-outline-secondary btn-sm">
-
-                Réinitialiser
-
-            </a>
 
         </div>
 
@@ -164,9 +223,8 @@ function hCommande($value): string
                             <th>Client</th>
                             <th>Animal</th>
                             <th>Prescriptions</th>
-                            <th>Montant des prescriptions</th>
-                            <th>Total consultation</th>
-                            <th>Action</th>
+                            <th>Total</th>
+                            <th>Actions</th>
 
                         </tr>
 
@@ -179,7 +237,7 @@ function hCommande($value): string
 
                             <tr>
 
-                                <td colspan="8" class="text-center py-4">
+                                <td colspan="7" class="text-center py-4">
 
                                     Aucune consultation trouvée.
 
@@ -194,7 +252,6 @@ function hCommande($value): string
                                 <tr>
 
                                     <!-- Identifiant -->
-
                                     <td>
 
                                         <a
@@ -209,7 +266,6 @@ function hCommande($value): string
 
 
                                     <!-- Date -->
-
                                     <td>
 
                                         <?= hCommande(
@@ -223,7 +279,6 @@ function hCommande($value): string
 
 
                                     <!-- Client -->
-
                                     <td>
 
                                         <strong>
@@ -238,7 +293,6 @@ function hCommande($value): string
 
 
                                     <!-- Animal -->
-
                                     <td>
 
                                         <?= hCommande($commande['animal']) ?>
@@ -247,7 +301,6 @@ function hCommande($value): string
 
 
                                     <!-- Nombre de prescriptions -->
-
                                     <td>
 
                                         <span class="badge bg-info text-dark">
@@ -261,24 +314,7 @@ function hCommande($value): string
                                     </td>
 
 
-                                    <!-- Montant des prescriptions -->
-
-                                    <td>
-
-                                        <?= number_format(
-                                            (float) (
-                                                $commande['total_prescriptions'] ?? 0
-                                            ),
-                                            2,
-                                            ',',
-                                            ' '
-                                        ) ?> Ar
-
-                                    </td>
-
-
-                                    <!-- Total consultation -->
-
+                                    <!-- Total (prescriptions = consultation) -->
                                     <td>
 
                                         <strong>
@@ -295,15 +331,22 @@ function hCommande($value): string
                                     </td>
 
 
-                                    <!-- Action -->
-
+                                    <!-- Actions -->
                                     <td>
 
                                         <a
                                             href="/commandes/<?= (int) $commande['id'] ?>"
                                             class="btn btn-sm btn-outline-primary">
 
-                                            <span>Voir la fiche</span>
+                                            Voir la fiche
+
+                                        </a>
+
+                                        <a
+                                            href="/commandes/modifier/<?= (int) $commande['id'] ?>"
+                                            class="btn btn-sm btn-outline-secondary">
+
+                                            Modifier
 
                                         </a>
 
@@ -334,6 +377,9 @@ function hCommande($value): string
 
                         $params = [
                             'recherche' => $recherche,
+                            'id_nature' => $idNature,
+                            'total_min' => $totalMin,
+                            'total_max' => $totalMax,
                             'date_debut' => $dateDebut,
                             'date_fin' => $dateFin
                         ];
