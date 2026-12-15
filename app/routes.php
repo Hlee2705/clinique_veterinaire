@@ -40,6 +40,8 @@ require_once __DIR__ . '/services/AnimalService.php';
 require_once __DIR__ . '/services/ClientService.php';
 require_once __DIR__ . '/services/CommandeService.php';
 
+require_once __DIR__ . '/services/NatureService.php';
+
 
 // ============================================
 // CONTROLLERS
