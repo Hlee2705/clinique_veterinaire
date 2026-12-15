@@ -218,6 +218,114 @@ class CommandeController
     }
 
     /**
+     * Normaliser un prix saisi dans un filtre ('' si invalide).
+     */
+    private function parsePrix(string $valeur): string
+    {
+        $valeur = str_replace(',', '.', trim($valeur));
+
+        if ($valeur === '' || !is_numeric($valeur) || (float) $valeur < 0) {
+            return '';
+        }
+
+        return $valeur;
+    }
+
+    /**
+     * Afficher le formulaire de modification.
+     */
+    public function showEdit(int $id): void
+    {
+        $resultat = $this->commandeService->getCommandeForEdit($id);
+
+        if ($resultat === false) {
+            Flight::response()->status(404);
+            Flight::render('errors/404');
+            return;
+        }
+
+        $commande = $resultat['commande'];
+
+        $_SESSION['commande_edit_token'] = bin2hex(random_bytes(32));
+
+        Flight::render('commande/edit', [
+            'idCommande' => (int) $commande['id'],
+            'clients' => $this->clientService->getAllClients(),
+            'animaux' => $this->clientService
+                ->getAnimalsByClient((int) $commande['id_client']),
+            'catalogue' => $this->commandeService->getCatalog(),
+            'values' => $resultat['values'],
+            'errors' => [],
+            'token' => $_SESSION['commande_edit_token']
+        ]);
+    }
+
+    /**
+     * Traiter la modification d'une commande.
+     */
+    public function postEdit(int $id): void
+    {
+        $token = $_POST['submission_token'] ?? '';
+
+        // Vérifier le jeton anti-double soumission.
+        if (
+            empty($_SESSION['commande_edit_token'])
+            || !is_string($token)
+            || !hash_equals($_SESSION['commande_edit_token'], $token)
+        ) {
+            Flight::response()->status(403);
+            Flight::render('errors/403');
+            return;
+        }
+
+        unset($_SESSION['commande_edit_token']);
+
+        $input = [
+            'id_utilisateur' => $_POST['id_utilisateur'] ?? '',
+            'id_animal' => $_POST['id_animal'] ?? '',
+            'date' => $_POST['date'] ?? '',
+            'lignes' => $_POST['lignes'] ?? []
+        ];
+
+        $resultat = $this->commandeService->updateCommande($id, $input);
+
+        if (!empty($resultat['notFound'])) {
+            Flight::response()->status(404);
+            Flight::render('errors/404');
+            return;
+        }
+
+        if ($resultat['ok']) {
+            Flight::redirect('/commandes/' . $id);
+            return;
+        }
+
+        $idClient = filter_var(
+            $input['id_utilisateur'],
+            FILTER_VALIDATE_INT
+        );
+
+        $animaux = (
+            $idClient !== false
+            && $idClient > 0
+        )
+            ? $this->clientService->getAnimalsByClient($idClient)
+            : [];
+
+        $_SESSION['commande_edit_token'] = bin2hex(random_bytes(32));
+
+        Flight::render('commande/edit', [
+            'idCommande' => $id,
+            'clients' => $this->clientService->getAllClients(),
+            'animaux' => $animaux,
+            'catalogue' => $this->commandeService->getCatalog(),
+            'values' => $resultat['values'],
+            'errors' => $resultat['errors'],
+            'token' => $_SESSION['commande_edit_token']
+        ]);
+    }
+
+    /**
      * Vérifier le format d'une date.
      */
     private function isValidDate(string $date): bool
