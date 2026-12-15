@@ -51,6 +51,25 @@ class CommandeController
             $dateFin = '';
         }
 
+        $totalMin = $this->parsePrix($_GET['total_min'] ?? '');
+        $totalMax = $this->parsePrix($_GET['total_max'] ?? '');
+
+        if (
+            $totalMin !== ''
+            && $totalMax !== ''
+            && (float) $totalMin > (float) $totalMax
+        ) {
+            $totalMin = '';
+            $totalMax = '';
+        }
+
+        $idNature = filter_var(
+            $_GET['id_nature'] ?? '',
+            FILTER_VALIDATE_INT
+        );
+
+        $idNature = ($idNature !== false && $idNature > 0) ? $idNature : '';
+
         $page = filter_var(
             $_GET['page'] ?? 1,
             FILTER_VALIDATE_INT
@@ -59,9 +78,14 @@ class CommandeController
         $page = ($page !== false && $page > 0) ? $page : 1;
 
         $resultat = $this->commandeService->searchCommandes(
-            $recherche,
-            $dateDebut,
-            $dateFin,
+            [
+                'recherche' => $recherche,
+                'date_debut' => $dateDebut,
+                'date_fin' => $dateFin,
+                'total_min' => $totalMin,
+                'total_max' => $totalMax,
+                'id_nature' => $idNature
+            ],
             $page,
             10
         );
@@ -73,7 +97,11 @@ class CommandeController
             'totalPages' => $resultat['totalPages'],
             'recherche' => $recherche,
             'dateDebut' => $dateDebut,
-            'dateFin' => $dateFin
+            'dateFin' => $dateFin,
+            'totalMin' => $totalMin,
+            'totalMax' => $totalMax,
+            'idNature' => $idNature,
+            'natures' => $this->natureService->getAll()
         ]);
     }
 
