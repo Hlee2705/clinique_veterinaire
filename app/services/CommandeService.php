@@ -83,9 +83,9 @@ class CommandeService
     }
 
     /**
-     * Créer une commande et ses prescriptions.
+     * Valider les données d'une consultation (création et modification).
      */
-    public function createCommande(array $input): array
+    private function validateCommandeInput(array $input): array
     {
         $errors = [];
 
@@ -160,12 +160,31 @@ class CommandeService
         }
 
         $lignesValidees = [];
+        $idsLignesVus = [];
 
         foreach ($lignesInput as $index => $ligne) {
             if (!is_array($ligne)) {
                 $errors['lignes'][$index]['general'] =
                     "Cette ligne est invalide.";
                 continue;
+            }
+
+            // Identifiant de la ligne existante (modification uniquement).
+            $idLigne = filter_var(
+                $ligne['id_ligne'] ?? null,
+                FILTER_VALIDATE_INT
+            );
+
+            $idLigne = ($idLigne !== false && $idLigne > 0) ? $idLigne : null;
+
+            if ($idLigne !== null) {
+                if (in_array($idLigne, $idsLignesVus, true)) {
+                    $errors['lignes'][$index]['general'] =
+                        "Cette ligne est en double.";
+                    continue;
+                }
+
+                $idsLignesVus[] = $idLigne;
             }
 
             $idProduit = filter_var(
@@ -206,7 +225,7 @@ class CommandeService
                 continue;
             }
 
-            // Vérifier le prix unitaire.
+            // Vérifier le prix unitaire (facultatif).
             if ($prixSaisi === '') {
                 $prixUnitaire = (float) $produit['prix'];
             } elseif (
@@ -223,41 +242,59 @@ class CommandeService
 
             // Préparer la ligne validée.
             $lignesValidees[] = [
+                'id_ligne' => $idLigne,
                 'id_produit' => $idProduit,
                 'quantite' => $quantite,
                 'prix_unitaire' => $prixUnitaire
             ];
         }
 
-        // Retourner les erreurs éventuelles.
-        if (!empty($errors)) {
+        // Date au format SQL (seulement si aucune erreur de date).
+        $dateSql = '';
+
+        if (!isset($errors['date'])) {
+            $dateSql = DateTime::createFromFormat('!Y-m-d\TH:i', $date)
+                ->format('Y-m-d H:i:s');
+        }
+
+        return [
+            'errors' => $errors,
+            'values' => $values,
+            'idClient' => $idClient,
+            'idAnimal' => $idAnimal,
+            'dateSql' => $dateSql,
+            'lignes' => $lignesValidees
+        ];
+    }
+
+    /**
+     * Créer une commande et ses prescriptions.
+     */
+    public function createCommande(array $input): array
+    {
+        $v = $this->validateCommandeInput($input);
+
+        if (!empty($v['errors'])) {
             return [
                 'ok' => false,
-                'errors' => $errors,
-                'values' => $values
+                'errors' => $v['errors'],
+                'values' => $v['values']
             ];
         }
 
         try {
-            $dateObj = DateTime::createFromFormat(
-                '!Y-m-d\TH:i',
-                $date
-            );
-
-            $dateSql = $dateObj->format('Y-m-d H:i:s');
-
             $idCommande = $this->commandeRepository->create(
-                $idClient,
-                $idAnimal,
-                $dateSql,
-                $lignesValidees
+                $v['idClient'],
+                $v['idAnimal'],
+                $v['dateSql'],
+                $v['lignes']
             );
 
             return [
                 'ok' => true,
                 'id' => $idCommande,
                 'errors' => [],
-                'values' => $values
+                'values' => $v['values']
             ];
         } catch (Throwable $e) {
             return [
@@ -266,9 +303,94 @@ class CommandeService
                     'general' =>
                     "Une erreur est survenue lors de l'enregistrement de la consultation."
                 ],
-                'values' => $values
+                'values' => $v['values']
             ];
         }
+    }
+
+    /**
+     * Modifier une commande et ses prescriptions.
+     */
+    public function updateCommande(int $id, array $input): array
+    {
+        if ($id <= 0 || !$this->commandeRepository->findDetailById($id)) {
+            return [
+                'ok' => false,
+                'notFound' => true,
+                'errors' => [],
+                'values' => []
+            ];
+        }
+
+        $v = $this->validateCommandeInput($input);
+
+        if (!empty($v['errors'])) {
+            return [
+                'ok' => false,
+                'errors' => $v['errors'],
+                'values' => $v['values']
+            ];
+        }
+
+        try {
+            $this->commandeRepository->update(
+                $id,
+                $v['idClient'],
+                $v['idAnimal'],
+                $v['dateSql'],
+                $v['lignes']
+            );
+
+            return [
+                'ok' => true,
+                'id' => $id,
+                'errors' => [],
+                'values' => $v['values']
+            ];
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' =>
+                    "Une erreur est survenue lors de la modification de la consultation."
+                ],
+                'values' => $v['values']
+            ];
+        }
+    }
+
+    /**
+     * Récupérer une consultation prête à pré-remplir le formulaire de modification.
+     */
+    public function getCommandeForEdit(int $id): array|false
+    {
+        $detail = $this->getCommandeDetail($id);
+
+        if ($detail === false) {
+            return false;
+        }
+
+        $commande = $detail['commande'];
+        $lignes = [];
+
+        foreach ($detail['lignes'] as $ligne) {
+            $lignes[] = [
+                'id_ligne' => (int) $ligne['id'],
+                'id_produit' => (int) $ligne['id_produit'],
+                'quantite' => (int) $ligne['quantite'],
+                'prix_unitaire' => $ligne['prix_unitaire']
+            ];
+        }
+
+        return [
+            'commande' => $commande,
+            'values' => [
+                'id_utilisateur' => (int) $commande['id_client'],
+                'id_animal' => (int) $commande['id_animal'],
+                'date' => date('Y-m-d\TH:i', strtotime($commande['date'])),
+                'lignes' => $lignes
+            ]
+        ];
     }
 
     /**
