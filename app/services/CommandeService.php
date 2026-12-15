@@ -16,22 +16,18 @@ class CommandeService
 
     /**
      * Rechercher les commandes avec filtres et pagination.
+     *
+     * Filtres : recherche, date_debut, date_fin, total_min, total_max, id_nature
      */
     public function searchCommandes(
-        string $recherche,
-        string $dateDebut,
-        string $dateFin,
+        array $filtres,
         int $page = 1,
         int $limit = 10
     ): array {
         $page = max(1, $page);
         $limit = max(1, $limit);
 
-        $total = $this->commandeRepository->countWithFilters(
-            $recherche,
-            $dateDebut,
-            $dateFin
-        );
+        $total = $this->commandeRepository->countWithFilters($filtres);
 
         $totalPages = max(1, (int) ceil($total / $limit));
 
@@ -42,9 +38,7 @@ class CommandeService
         $offset = ($page - 1) * $limit;
 
         $commandes = $this->commandeRepository->findWithFilters(
-            $recherche,
-            $dateDebut,
-            $dateFin,
+            $filtres,
             $limit,
             $offset
         );
