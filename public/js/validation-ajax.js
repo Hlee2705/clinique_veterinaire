@@ -4,6 +4,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!form) return;
 
     const statusBox = document.querySelector("#formStatus");
+    const submitButton = form.querySelector('button[type="submit"]');
+
+    // Empêcher plusieurs soumissions simultanées
+    let isSubmitting = false;
 
     const map = {
         nom: {
@@ -116,6 +120,16 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
 
+        // Si une soumission est déjà en cours, arrêter ici
+        if (isSubmitting) return;
+
+        isSubmitting = true;
+
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Inscription en cours...";
+        }
+
         clearFeedback();
 
         try {
@@ -125,13 +139,32 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (data.ok) {
                 setStatus("success", "Validation OK. Envoi en cours...");
+
+                // Soumission réelle du formulaire
                 form.submit();
+
             } else {
                 setStatus("danger", "Veuillez corriger les erreurs.");
+
+                // Autoriser une nouvelle tentative
+                isSubmitting = false;
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                    submitButton.textContent = "S'inscrire";
+                }
             }
 
         } catch (err) {
             setStatus("warning", err.message || "Une erreur est survenue.");
+
+            // Autoriser une nouvelle tentative en cas d'erreur
+            isSubmitting = false;
+
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "S'inscrire";
+            }
         }
     });
 
@@ -141,6 +174,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!input) return;
 
         input.addEventListener("blur", async () => {
+            // Ne pas lancer une validation pendant la soumission
+            if (isSubmitting) return;
+
             try {
                 const data = await callValidate();
 

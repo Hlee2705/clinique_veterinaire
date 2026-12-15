@@ -76,10 +76,17 @@ class AnimalService
         $errors = [];
 
         $nom = trim($input['nom'] ?? '');
+
+        $idEspece = filter_var(
+            $input['id_espece'] ?? null,
+            FILTER_VALIDATE_INT
+        );
+
         $idRace = filter_var(
             $input['id_race'] ?? null,
             FILTER_VALIDATE_INT
         );
+
         $dtn = trim($input['dtn'] ?? '');
         $poids = $input['poids'] ?? null;
 
@@ -88,9 +95,20 @@ class AnimalService
             $errors['nom'] = "Le nom de l'animal est obligatoire.";
         }
 
+        // Validation de l'espèce
+        if ($idEspece === false || $idEspece <= 0) {
+            $errors['id_espece'] = "Veuillez sélectionner une espèce valide.";
+        }
+
         // Validation de la race
         if ($idRace === false || $idRace <= 0) {
             $errors['id_race'] = "Veuillez sélectionner une race valide.";
+        } elseif (
+            $idEspece !== false &&
+            $idEspece > 0 &&
+            !$this->animalRepository->raceBelongsToEspece($idRace, $idEspece)
+        ) {
+            $errors['id_race'] = "Cette race ne correspond pas à l'espèce sélectionnée.";
         }
 
         // Validation de la date de naissance
@@ -114,6 +132,7 @@ class AnimalService
             'errors' => $errors,
             'values' => [
                 'nom' => $nom,
+                'id_espece' => $idEspece,
                 'id_race' => $idRace,
                 'dtn' => $dtn !== '' ? $dtn : null,
                 'poids' => is_numeric($poids) ? (float) $poids : null

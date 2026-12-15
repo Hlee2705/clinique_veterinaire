@@ -114,6 +114,7 @@ function invalidClass(array $errors, string $field): string
                                     type="date"
                                     id="dtn"
                                     name="dtn"
+                                    max="<?= date('Y-m-d') ?>"
                                     class="form-control <?= invalidClass($errors, 'dtn') ?>"
                                     value="<?= e($values['dtn'] ?? '') ?>">
 

@@ -1,5 +1,36 @@
 document.addEventListener('DOMContentLoaded', function () {
 
+
+    // ==========================================
+    // PROTECTION CONTRE LE DOUBLE ENVOI
+    // ==========================================
+
+    const formulaires = document.querySelectorAll('form');
+
+    formulaires.forEach(function (formulaire) {
+
+        formulaire.addEventListener('submit', function () {
+
+            // Vérifier si le formulaire a déjà été envoyé.
+            if (formulaire.dataset.envoiEnCours === 'true') {
+                return;
+            }
+
+            // Marquer le formulaire comme étant en cours d'envoi.
+            formulaire.dataset.envoiEnCours = 'true';
+
+            // Désactiver les boutons de soumission.
+            const boutons = formulaire.querySelectorAll(
+                'button[type="submit"], input[type="submit"]'
+            );
+
+            boutons.forEach(function (bouton) {
+                bouton.disabled = true;
+            });
+
+        });
+
+    });
     // ==========================================
     // RECHERCHE TEXTUELLE AVEC DÉLAI
     // ==========================================

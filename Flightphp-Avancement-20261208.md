@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | En cours | 08/12/26 |
 | 2 | Commandes et lignes de commande | En cours | 08/12/26 |
-| 3 | Tri, recherche et filtres | En cours | 11/12/26 |
+| 3 | Tri, recherche et filtres | Terminé | 14/12/26 |
 | 4 | Formulaires complets | En cours | 11/12/26 |
 | 5 | Suppression logique et suppression définitive | En cours | 11/12/26 |
 | 6 | Tableau de bord | À faire | … |
@@ -57,10 +57,13 @@
 | Liste des produits avec leur catégorie | [x] | 08/12/26 | ETU 2 |
 | Détail d'un produit | [x] | 08/12/26 | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 08/12/26 | ETU 2 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 14/12/26 | les deux |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
-
++ Prix superieur à 0
++ quantite >= 1
++ Nous avons une table nature et son id est un foreign key dans la table categorie: pour nos categorie hygiene, alimentation, soin; nous devons definir si elles sont de nature produit ou de nature service
++ Nous mettons id_categorie dans produit pour definir la categorie de chaque produit
 …
 
 ---
@@ -71,19 +74,18 @@
 |---|---|---|---|
 | Tables `Order` et `OrderLine` ajoutées au schéma | [x] | 08/12/26 | les deux |
 | Création d'une commande avec plusieurs lignes | [x] | 11/12/26 | ETU 2 |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
+| Prix unitaire copié dans la ligne (`unit_price`) | [x] | 14/12/26 | ETU 2 |
 | Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
+| Statuts (draft, validated, delivered, cancelled) et changements de statut | [X] | 15/12/26 | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | 14/12/26 | ETU 2 |
 | Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
 | Annulation d'une commande par le gestionnaire | [ ] | … | … |
 
 **Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
-
-…
++ Le total d'une commande est calculee en additionnant le prix * quantite de chaque ligne commande,
++ le prix unitaire est copie pour que l'application supporte des cas exceptionnels comme la difference de prix pour un proche sans modfier les donnees de configuration en base
 
 **Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
-
 …
 
 ---
@@ -92,9 +94,9 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
+| Tri par colonne sur l'ensemble des données (côté serveur) | [x] | 14/12/26 | les deux |
+| Recherche textuelle avec délai de déclenchement | [x] | 14/12/26 | les deux |
+| Filtres (statut, date, catégorie) | [x] | 14/12/26 | les deux |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [x] | 11/12/26 | les deux |
 | Message clair quand aucun résultat ne correspond | [x] | 11/12/26 | les deux |
 
@@ -110,11 +112,11 @@ AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec 
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
+- [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [x] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
+- [x] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
@@ -200,9 +202,9 @@ AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec 
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 

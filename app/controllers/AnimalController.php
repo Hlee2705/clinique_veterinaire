@@ -209,17 +209,26 @@ class AnimalController
     public function getRacesByEspece(string $id): void
     {
         if (!$this->authorize(['user', 'gestionnaire', 'admin'])) return;
-        $idEspece = $this->validateId($id, 'Identifiant de l\'espèce invalide.');
+
+        $idEspece = $this->validateId(
+            $id,
+            'Identifiant de l\'espèce invalide.'
+        );
+
         if ($idEspece === null) return;
 
         // Récupérer les races correspondantes.
         $races = $this->animalService->getRacesByEspece($idEspece);
 
-        // Retourner les races au format JSON.
-        Flight::json([
+        $json = json_encode([
             'ok' => true,
             'races' => $races
         ]);
+
+        header('Content-Type: application/json; charset=utf-8');
+
+        echo $json;
+        exit;
     }
 
     /**

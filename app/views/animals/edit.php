@@ -5,6 +5,15 @@ function e($valeur): string
     return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
 }
 
+// Initialiser les erreurs si aucune erreur n'a été transmise.
+$errors = $errors ?? [];
+
+// Vérifier si un champ possède une erreur.
+function cls_invalid(array $errors, string $field): string
+{
+    return !empty($errors[$field]) ? 'is-invalid' : '';
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -14,24 +23,35 @@ function e($valeur): string
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Modifier un animal</title>
+
+    <style>
+        .erreur {
+            color: red;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .is-invalid {
+            border: 1px solid red;
+        }
+
+        .erreur-generale {
+            color: white;
+            background-color: #dc3545;
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+    </style>
 </head>
 
 <body>
 
     <h1>Modifier un animal</h1>
 
-    <?php if (!empty($errors)): ?>
-
-        <div class="erreurs">
-            <p>La modification contient des erreurs :</p>
-
-            <ul>
-                <?php foreach ($errors as $erreur): ?>
-                    <li><?= e($erreur) ?></li>
-                <?php endforeach; ?>
-            </ul>
+    <?php if (!empty($errors['general'])): ?>
+        <div class="erreur-generale">
+            <?= e($errors['general']) ?>
         </div>
-
     <?php endif; ?>
 
     <form method="POST" action="/animals/modifier/<?= e($animal['id']) ?>">
@@ -49,14 +69,25 @@ function e($valeur): string
                 type="text"
                 id="nom"
                 name="nom"
+                class="<?= cls_invalid($errors, 'nom') ?>"
                 value="<?= e($animal['nom']) ?>"
                 required>
+
+            <?php if (!empty($errors['nom'])): ?>
+                <div class="erreur">
+                    <?= e($errors['nom']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div>
             <label for="id_espece">Espèce :</label>
 
-            <select id="id_espece" name="id_espece" required>
+            <select
+                id="id_espece"
+                name="id_espece"
+                class="<?= cls_invalid($errors, 'id_espece') ?>"
+                required>
 
                 <?php foreach ($especes as $espece): ?>
 
@@ -69,12 +100,22 @@ function e($valeur): string
                 <?php endforeach; ?>
 
             </select>
+
+            <?php if (!empty($errors['id_espece'])): ?>
+                <div class="erreur">
+                    <?= e($errors['id_espece']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div>
             <label for="id_race">Race :</label>
 
-            <select id="id_race" name="id_race" required>
+            <select
+                id="id_race"
+                name="id_race"
+                class="<?= cls_invalid($errors, 'id_race') ?>"
+                required>
 
                 <?php foreach ($races as $race): ?>
 
@@ -87,6 +128,12 @@ function e($valeur): string
                 <?php endforeach; ?>
 
             </select>
+
+            <?php if (!empty($errors['id_race'])): ?>
+                <div class="erreur">
+                    <?= e($errors['id_race']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div>
@@ -96,7 +143,15 @@ function e($valeur): string
                 type="date"
                 id="dtn"
                 name="dtn"
+                max="<?= date('Y-m-d') ?>"
+                class="<?= cls_invalid($errors, 'dtn') ?>"
                 value="<?= e($animal['dtn'] ?? '') ?>">
+
+            <?php if (!empty($errors['dtn'])): ?>
+                <div class="erreur">
+                    <?= e($errors['dtn']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <div>
@@ -108,8 +163,15 @@ function e($valeur): string
                 name="poids"
                 step="0.01"
                 min="0.01"
+                class="<?= cls_invalid($errors, 'poids') ?>"
                 value="<?= e($animal['poids']) ?>"
                 required>
+
+            <?php if (!empty($errors['poids'])): ?>
+                <div class="erreur">
+                    <?= e($errors['poids']) ?>
+                </div>
+            <?php endif; ?>
         </div>
 
         <button type="submit">Enregistrer les modifications</button>
@@ -119,6 +181,7 @@ function e($valeur): string
     </form>
 
     <script src="/js/animal-form.js" defer></script>
+
 </body>
 
 </html>

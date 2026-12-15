@@ -73,6 +73,28 @@ class AnimalRepository
     }
 
     /**
+     * Vérifier si une race appartient à une espèce.
+     */
+    public function raceBelongsToEspece(int $idRace, int $idEspece): bool
+    {
+        $sql = "
+        SELECT COUNT(*)
+        FROM race
+        WHERE id = :idRace
+        AND id_espece = :idEspece
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'idRace' => $idRace,
+            'idEspece' => $idEspece
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    /**
      * Rechercher, filtrer et trier les animaux.
      */
     public function findWithFilters(
