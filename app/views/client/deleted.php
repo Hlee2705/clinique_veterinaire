@@ -64,22 +64,35 @@ function e($value): string
                                     <td><?= e($client['deleted_at']) ?></td>
 
                                     <td>
+                                        <!-- Restaurer le client -->
                                         <form
                                             method="POST"
                                             action="/clients/restaurer/<?= (int) $client['id'] ?>"
+                                            class="mb-2"
                                             onsubmit="return confirm('Voulez-vous vraiment restaurer ce client ?');">
-
                                             <input
                                                 type="hidden"
                                                 name="csrf_token"
                                                 value="<?= e(Csrf::generateToken()) ?>">
 
-                                            <button
-                                                type="submit"
-                                                class="btn btn-success btn-sm">
+                                            <button type="submit" class="btn btn-success btn-sm w-100">
                                                 Restaurer
                                             </button>
+                                        </form>
 
+                                        <!-- Supprimer définitivement le client -->
+                                        <form
+                                            method="POST"
+                                            action="/clients/supprimer-definitivement/<?= (int) $client['id'] ?>"
+                                            onsubmit="return confirm('ATTENTION : cette suppression est définitive et irréversible. Voulez-vous continuer ?');">
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="<?= e(Csrf::generateToken()) ?>">
+
+                                            <button type="submit" class="btn btn-danger btn-sm w-100">
+                                                Supprimer définitivement
+                                            </button>
                                         </form>
                                     </td>
                                 </tr>

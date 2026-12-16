@@ -394,4 +394,82 @@ class ClientRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /**
+     * Supprimer définitivement un client.
+     *
+     * Supprime le compte utilisateur et ses informations personnelles
+     * si celles-ci ne sont référencées par aucun autre utilisateur.
+     */
+    public function deleteClientPermanently(int $idClient): bool
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            // Récupérer l'identifiant des informations personnelles.
+            $sql = "
+            SELECT u.id_utilisateur_info
+            FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role
+            WHERE u.id = :id
+              AND u.deleted_at IS NOT NULL
+              AND r.libelle = 'client'
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $idClient]);
+
+            $idInfo = $stmt->fetchColumn();
+
+            if ($idInfo === false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            // Supprimer le compte utilisateur.
+            $sql = "
+            DELETE FROM utilisateur
+            WHERE id = :id
+              AND deleted_at IS NOT NULL
+              AND id_role = (
+                  SELECT id FROM role WHERE libelle = 'client'
+              )
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $idClient]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            // Supprimer les informations personnelles uniquement
+            // si aucun autre utilisateur ne les utilise.
+            if ($idInfo !== null) {
+                $sql = "
+                DELETE FROM utilisateur_info
+                WHERE id = :idInfo
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM utilisateur
+                      WHERE id_utilisateur_info = :idInfo
+                  )
+            ";
+
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute(['idInfo' => $idInfo]);
+            }
+
+            $this->pdo->commit();
+
+            return true;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
+    }
 }

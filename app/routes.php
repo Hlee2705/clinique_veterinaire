@@ -184,6 +184,9 @@ Flight::route(
 // Afficher la liste des clients supprimés (admin uniquement)
 Flight::route('GET /clients/supprimes', ['clientController', 'showDeletedClients']);
 
+// Supprimer définitivement un client (admin uniquement)
+Flight::route('POST /clients/supprimer-definitivement/@id', ['clientController', 'postDeleteClientPermanently']);
+
 // Afficher le formulaire de création
 Flight::route(
     'GET /clients/ajouter',
