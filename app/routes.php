@@ -146,6 +146,9 @@ Flight::route('GET /api/especes/@id/races', ['animalController', 'getRacesByEspe
 // Afficher la liste des animaux
 Flight::route('GET /animals', ['animalController', 'showAnimals']);
 
+// Afficher la liste des animaux supprimés (admin uniquement)
+Flight::route('GET /animals/supprimes', ['animalController', 'showDeletedAnimals']);
+
 // Afficher le formulaire d'ajout d'un animal
 Flight::route('GET /animals/ajouter', ['animalController', 'showCreateForm']);
 
@@ -164,6 +167,9 @@ Flight::route('POST /animals/modifier/@id', ['animalController', 'postEditAnimal
 // Supprimer un animal
 Flight::route('POST /animals/supprimer/@id', ['animalController', 'postDeleteAnimal']);
 
+// Restaurer un animal supprimé logiquement
+Flight::route('POST /animals/restaurer/@id', ['animalController', 'postRestoreAnimal']);
+
 
 // ============================================
 // 9. ROUTES CLIENTS
@@ -174,6 +180,9 @@ Flight::route(
     'GET /clients',
     ['clientController', 'showClients']
 );
+
+// Afficher la liste des clients supprimés (admin uniquement)
+Flight::route('GET /clients/supprimes', ['clientController', 'showDeletedClients']);
 
 // Afficher le formulaire de création
 Flight::route(
@@ -210,6 +219,9 @@ Flight::route(
     'GET /clients/@id',
     ['clientController', 'showClientDetail']
 );
+
+// Restaurer un client supprimé logiquement
+Flight::route('POST /clients/restaurer/@id', ['clientController', 'postRestoreClient']);
 
 
 // ============================================

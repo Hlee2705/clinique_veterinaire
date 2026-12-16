@@ -184,4 +184,33 @@ class ClientService
             $ordre
         );
     }
+
+    /**
+     * Restaurer un client supprimé logiquement.
+     */
+    public function restoreClient(int $idClient): bool
+    {
+        if ($idClient <= 0) {
+            throw new InvalidArgumentException("Identifiant du client invalide.");
+        }
+
+        // Vérifier que le client existe et qu'il est supprimé.
+        $client = $this->clientRepository->findDeletedClientById($idClient);
+
+        if ($client === false) {
+            throw new InvalidArgumentException(
+                "Ce client n'existe pas ou n'est pas supprimé."
+            );
+        }
+
+        return $this->clientRepository->restoreClient($idClient);
+    }
+
+    /**
+     * Récupérer la liste des clients supprimés.
+     */
+    public function getDeletedClients(): array
+    {
+        return $this->clientRepository->findDeletedClients();
+    }
 }

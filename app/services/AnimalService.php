@@ -293,4 +293,55 @@ class AnimalService
             ];
         }
     }
+
+    /**
+     * Restaurer un animal supprimé logiquement.
+     */
+    public function restoreAnimal(int $id): array
+    {
+        if ($id <= 0) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Identifiant de l'animal invalide."
+                ]
+            ];
+        }
+
+        // Vérifier que l'animal existe et qu'il est supprimé.
+        if (!$this->animalRepository->findDeletedById($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "L'animal demandé n'existe pas ou n'est pas supprimé."
+                ]
+            ];
+        }
+
+        try {
+            $restaure = $this->animalRepository->restore($id);
+
+            return [
+                'ok' => $restaure,
+                'errors' => $restaure
+                    ? []
+                    : ['general' => "La restauration de l'animal a échoué."]
+            ];
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de la restauration de l'animal."
+                ]
+            ];
+        }
+    }
+
+    /**
+     * Récupérer la liste des animaux supprimés.
+     */
+    public function getDeletedAnimals(): array
+    {
+        return $this->animalRepository->findDeletedAnimals();
+    }
 }
