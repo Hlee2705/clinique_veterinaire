@@ -59,48 +59,31 @@ composer install
 
 Cette commande installe les dépendances déclarées dans `composer.json` et génère le dossier `vendor/`.
 
-## 5. Création de la base de données SQLite
+## 5. Création et mise à jour de la base SQLite
 
-La structure et les données initiales de la base sont définies dans deux scripts SQL :
-
-- `database/schema.sql` : création des tables, clés primaires, clés étrangères et contraintes.
-- `database/seed.sql` : insertion des données initiales et des données de démonstration.
-
-### 5.1. Création de la base
-
-À la racine du projet, exécuter :
+Les scripts numérotés du dossier `database/` doivent être exécutés dans l'ordre lors d'une première installation ou d'une reconstruction :
 
 ```bash
-sqlite3 database/clinique.db < database/schema.sql
+sqlite3 database/clinique.db < database/01-schema.sql
+sqlite3 database/clinique.db < database/02-seed.sql
+sqlite3 database/clinique.db < database/03-migration.sql
+sqlite3 database/clinique.db < database/04-suppression-logique.sql
 ```
 
-Cette commande crée le fichier `clinique.db` et exécute le script de création des tables.
-
-### 5.2. Insertion des données initiales
-
-Exécuter ensuite :
+Pour une base déjà utilisée qui n'a pas encore les colonnes de suppression logique, sauvegardez-la puis appliquez uniquement la migration correspondante :
 
 ```bash
-sqlite3 database/clinique.db < database/seed.sql
+cp database/clinique.db database/clinique.db.bak
+sqlite3 database/clinique.db < database/04-suppression-logique.sql
 ```
 
-### 5.3. Vérification de la base
-
-Pour afficher les tables créées :
+Ne relancez pas `04-suppression-logique.sql` si ses colonnes `deleted_at` existent déjà. Pour vérifier le schéma et les clés étrangères :
 
 ```bash
-sqlite3 database/clinique.db ".tables"
-```
-
-Pour vérifier les contraintes de clés étrangères :
-
-```bash
+sqlite3 database/clinique.db "PRAGMA table_info(animal);"
+sqlite3 database/clinique.db "PRAGMA table_info(utilisateur);"
 sqlite3 database/clinique.db "PRAGMA foreign_key_check;"
 ```
-
-Si aucune anomalie n'est détectée, cette dernière commande ne retourne aucun résultat.
-
-**Attention :** ces commandes d'initialisation sont destinées à une première création de la base. Ne les exécutez pas à nouveau sur une base déjà initialisée sans avoir prévu une réinitialisation, car les tables et les données peuvent déjà exister.
 
 ## 6. Configuration de la connexion à la base de données
 
@@ -213,8 +196,7 @@ clinique_veterinaire/
 | `app/bootstrap.php` | Initialise FlightPHP et charge les configurations et les routes. |
 | `app/routes.php` | Définit les routes de l'application. |
 | `public/` | Point d'entrée public de l'application et fichiers accessibles au navigateur. |
-| `database/schema.sql` | Script de création de la structure de la base. |
-| `database/seed.sql` | Script d'insertion des données initiales. |
+| `database/01-schema.sql` à `database/06-nettoyage-tests.sql` | Création, migrations, données initiales et scripts de test/nettoyage. |
 | `database/clinique.db` | Fichier de la base de données SQLite. |
 | `vendor/` | Dépendances installées par Composer. |
 
