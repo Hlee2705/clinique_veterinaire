@@ -165,12 +165,14 @@ AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec 
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
+- [x] Modification du nom et de l'e-mail
 - [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** 
+- on a deja a la consultation et la modification du profil.
+- La methode `postEditProfile()` n'accepte que les champs nom, prénom, email et adresse. Le changement de mot de passe et le test de protection du rôle restent à vérifier.
 
 ---
 
