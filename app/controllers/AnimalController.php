@@ -419,7 +419,8 @@ class AnimalController
         // Afficher la vue.
         Flight::render('animals/deleted', [
             'animaux' => $animaux
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Animaux supprimés']);
     }
 
     /**

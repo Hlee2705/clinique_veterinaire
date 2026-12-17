@@ -380,7 +380,8 @@ class ClientController
         // Afficher la vue.
         Flight::render('client/deleted', [
             'clients' => $clients
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Clients supprimés']);
     }
 
     /**
