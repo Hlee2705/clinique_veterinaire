@@ -45,7 +45,8 @@ class ClientController
             'recherche' => $recherche,
             'tri' => $tri,
             'ordre' => $ordre
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Clients']);
     }
 
     /**
@@ -80,7 +81,8 @@ class ClientController
         Flight::render('client/show', [
             'client' => $client,
             'animaux' => $animaux
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Fiche client']);
     }
 
     /**
@@ -101,7 +103,8 @@ class ClientController
                 'adresse' => ''
             ],
             'errors' => []
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Ajouter un client']);
     }
 
     /**
@@ -131,7 +134,8 @@ class ClientController
             Flight::render('client/create', [
                 'values' => $resultat['values'],
                 'errors' => $resultat['errors']
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Ajouter un client']);
 
             return;
         }
@@ -154,7 +158,8 @@ class ClientController
                 'errors' => [
                     'general' => "Une erreur est survenue lors de la création du client."
                 ]
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Ajouter un client']);
         }
     }
 
@@ -188,7 +193,8 @@ class ClientController
             'client' => $client,
             'values' => $client,
             'errors' => []
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier un client']);
     }
 
     /**
@@ -236,7 +242,8 @@ class ClientController
                 'client' => $client,
                 'values' => array_merge($client, $resultat['values']),
                 'errors' => $resultat['errors']
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Modifier un client']);
 
             return;
         }
@@ -260,7 +267,8 @@ class ClientController
                 'errors' => [
                     'general' => "Une erreur est survenue lors de la modification du client."
                 ]
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Modifier un client']);
         }
     }
 
@@ -310,7 +318,8 @@ class ClientController
                 'client' => $client,
                 'animaux' => $animaux,
                 'erreur' => $e->getMessage()
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Fiche client']);
         } catch (Throwable $e) {
 
             Flight::halt(

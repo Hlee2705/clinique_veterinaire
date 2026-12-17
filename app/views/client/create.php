@@ -1,13 +1,17 @@
 <?php
 
-function e($valeur): string
-{
-    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e($valeur): string
+    {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }
 }
 
-function cls_invalid(array $errors, string $champ): string
-{
-    return !empty($errors[$champ]) ? 'is-invalid' : '';
+if (!function_exists('cls_invalid')) {
+    function cls_invalid(array $errors, string $champ): string
+    {
+        return !empty($errors[$champ]) ? 'is-invalid' : '';
+    }
 }
 
 $values = $values ?? [];
@@ -15,133 +19,136 @@ $errors = $errors ?? [];
 
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ajouter un client</title>
-</head>
+    <div>
+        <h1 class="page-title">Ajouter un client</h1>
+        <p class="page-sub">Renseignez les informations du nouveau client.</p>
+    </div>
 
-<body>
+    <div class="page-actions">
+        <a href="/clients" class="btn btn-outline-secondary">Retour à la liste des clients</a>
+    </div>
 
-    <h1>Ajouter un client</h1>
+</div>
 
-    <?php if (!empty($errors['general'])): ?>
-        <p style="color: red;">
-            <?= e($errors['general']) ?>
-        </p>
-    <?php endif; ?>
+<?php if (!empty($errors['general'])): ?>
+    <div class="alert alert-danger">
+        <?= e($errors['general']) ?>
+    </div>
+<?php endif; ?>
 
-    <form method="POST" action="/clients/ajouter">
+<form method="POST" action="/clients/ajouter" class="card">
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(Csrf::generateToken()) ?>">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= e(Csrf::generateToken()) ?>">
 
-        <div>
-            <label for="nom">Nom :</label>
+    <div class="card-body">
 
-            <input
-                type="text"
-                id="nom"
-                name="nom"
-                value="<?= e($values['nom'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'nom') ?>"
-                required>
+        <div class="row g-3">
 
-            <?php if (!empty($errors['nom'])): ?>
-                <p style="color: red;"><?= e($errors['nom']) ?></p>
-            <?php endif; ?>
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom</label>
+
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    value="<?= e($values['nom'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'nom') ?>"
+                    required>
+
+                <?php if (!empty($errors['nom'])): ?>
+                    <span class="field-error"><?= e($errors['nom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom</label>
+
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    value="<?= e($values['prenom'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'prenom') ?>"
+                    required>
+
+                <?php if (!empty($errors['prenom'])): ?>
+                    <span class="field-error"><?= e($errors['prenom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-12">
+                <label for="email" class="form-label">Adresse e-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="<?= e($values['email'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'email') ?>"
+                    required>
+
+                <?php if (!empty($errors['email'])): ?>
+                    <span class="field-error"><?= e($errors['email']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-12">
+                <label for="adresse" class="form-label">Adresse</label>
+
+                <textarea
+                    id="adresse"
+                    name="adresse"
+                    class="form-control <?= cls_invalid($errors, 'adresse') ?>"><?= e($values['adresse'] ?? '') ?></textarea>
+
+                <?php if (!empty($errors['adresse'])): ?>
+                    <span class="field-error"><?= e($errors['adresse']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="password" class="form-label">Mot de passe</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    class="form-control <?= cls_invalid($errors, 'password') ?>"
+                    required>
+
+                <?php if (!empty($errors['password'])): ?>
+                    <span class="field-error"><?= e($errors['password']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="confirm_password" class="form-label">Confirmer le mot de passe</label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    class="form-control <?= cls_invalid($errors, 'confirm_password') ?>"
+                    required>
+
+                <?php if (!empty($errors['confirm_password'])): ?>
+                    <span class="field-error"><?= e($errors['confirm_password']) ?></span>
+                <?php endif; ?>
+            </div>
+
         </div>
 
-        <div>
-            <label for="prenom">Prénom :</label>
+    </div>
 
-            <input
-                type="text"
-                id="prenom"
-                name="prenom"
-                value="<?= e($values['prenom'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'prenom') ?>"
-                required>
-
-            <?php if (!empty($errors['prenom'])): ?>
-                <p style="color: red;"><?= e($errors['prenom']) ?></p>
-            <?php endif; ?>
+    <div class="card-body pt-0">
+        <div class="form-actions">
+            <a href="/clients" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer le client</button>
         </div>
+    </div>
 
-        <div>
-            <label for="email">Adresse e-mail :</label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="<?= e($values['email'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'email') ?>"
-                required>
-
-            <?php if (!empty($errors['email'])): ?>
-                <p style="color: red;"><?= e($errors['email']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="adresse">Adresse :</label>
-
-            <textarea
-                id="adresse"
-                name="adresse"
-                class="<?= cls_invalid($errors, 'adresse') ?>"><?= e($values['adresse'] ?? '') ?></textarea>
-
-            <?php if (!empty($errors['adresse'])): ?>
-                <p style="color: red;"><?= e($errors['adresse']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="password">Mot de passe :</label>
-
-            <input
-                type="password"
-                id="password"
-                name="password"
-                class="<?= cls_invalid($errors, 'password') ?>"
-                required>
-
-            <?php if (!empty($errors['password'])): ?>
-                <p style="color: red;"><?= e($errors['password']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="confirm_password">Confirmer le mot de passe :</label>
-
-            <input
-                type="password"
-                id="confirm_password"
-                name="confirm_password"
-                class="<?= cls_invalid($errors, 'confirm_password') ?>"
-                required>
-
-            <?php if (!empty($errors['confirm_password'])): ?>
-                <p style="color: red;"><?= e($errors['confirm_password']) ?></p>
-            <?php endif; ?>
-        </div>
-
-        <button type="submit">
-            Enregistrer le client
-        </button>
-
-    </form>
-
-    <p>
-        <a href="/clients">Retour à la liste des clients</a>
-    </p>
-
-</body>
-
-</html>
+</form>

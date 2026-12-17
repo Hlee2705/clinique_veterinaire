@@ -1,4 +1,3 @@
-
 <?php
 
 class CommandeController
@@ -102,7 +101,8 @@ class CommandeController
             'totalMax' => $totalMax,
             'idNature' => $idNature,
             'natures' => $this->natureService->getAll()
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Consultations']);
     }
 
     /**
@@ -133,7 +133,8 @@ class CommandeController
             ],
             'errors' => [],
             'token' => $_SESSION['commande_token']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Nouvelle consultation']);
     }
 
     /**
@@ -150,7 +151,8 @@ class CommandeController
             || !hash_equals($_SESSION['commande_token'], $token)
         ) {
             Flight::response()->status(403);
-            Flight::render('errors/403');
+            Flight::render('errors/403', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Accès interdit']);
             return;
         }
 
@@ -194,7 +196,8 @@ class CommandeController
             'values' => $resultat['values'],
             'errors' => $resultat['errors'],
             'token' => $_SESSION['commande_token']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Nouvelle consultation']);
     }
 
     /**
@@ -242,7 +245,8 @@ class CommandeController
 
         if ($resultat === false) {
             Flight::response()->status(404);
-            Flight::render('errors/404');
+            Flight::render('errors/404', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Page introuvable']);
             return;
         }
 
@@ -259,7 +263,8 @@ class CommandeController
             'values' => $resultat['values'],
             'errors' => [],
             'token' => $_SESSION['commande_edit_token']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier la consultation']);
     }
 
     /**
@@ -277,7 +282,8 @@ class CommandeController
             || !hash_equals($_SESSION['commande_edit_token'], $token)
         ) {
             Flight::response()->status(403);
-            Flight::render('errors/403');
+            Flight::render('errors/403', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Accès interdit']);
             return;
         }
 
@@ -294,7 +300,8 @@ class CommandeController
 
         if (!empty($resultat['notFound'])) {
             Flight::response()->status(404);
-            Flight::render('errors/404');
+            Flight::render('errors/404', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Page introuvable']);
             return;
         }
 
@@ -325,7 +332,8 @@ class CommandeController
             'values' => $resultat['values'],
             'errors' => $resultat['errors'],
             'token' => $_SESSION['commande_edit_token']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier la consultation']);
     }
 
     /**
@@ -352,7 +360,8 @@ class CommandeController
 
         if ($resultat === false) {
             Flight::response()->status(404);
-            Flight::render('errors/404');
+            Flight::render('errors/404', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Page introuvable']);
             return;
         }
 
@@ -361,6 +370,7 @@ class CommandeController
             'lignes' => $resultat['lignes'],
             'natureCounts' => $this->natureService
                 ->getPrescriptionCountsByCommande($id)
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Fiche de consultation']);
     }
 }

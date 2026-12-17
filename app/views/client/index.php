@@ -1,43 +1,40 @@
 <?php
 
 // Fonction pour sécuriser les données affichées.
-function e($valeur): string
-{
-    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e($valeur): string
+    {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestion des clients</title>
-</head>
-
-<body>
-
-    <h1>Gestion des clients</h1>
-
-    <p>Consultez les clients enregistrés dans la clinique vétérinaire.</p>
-
-    <hr>
-
-    <h2>Liste des clients</h2>
+    <div>
+        <h1 class="page-title">Gestion des clients</h1>
+        <p class="page-sub">Consultez les clients enregistrés dans la clinique vétérinaire.</p>
+    </div>
 
     <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
-        <a href="/clients/ajouter">Ajouter un client</a>
+        <div class="page-actions">
+            <a href="/clients/ajouter" class="btn btn-primary">+ Ajouter un client</a>
+        </div>
     <?php endif; ?>
 
-    <!-- Recherche et tri -->
-    <form id="clientsSearchForm" method="GET" action="/clients" class="mb-3">
+</div>
 
-        <div class="row g-2">
+<!-- Recherche et tri -->
+<form id="clientsSearchForm" method="GET" action="/clients" class="card filters">
+
+    <div class="card-body">
+
+        <div class="row g-3">
 
             <!-- Recherche -->
             <div class="col-md-5">
+                <label for="recherche" class="form-label">Recherche</label>
                 <input
                     type="text"
                     id="recherche"
@@ -49,24 +46,26 @@ function e($valeur): string
 
             <!-- Critère de tri -->
             <div class="col-md-3">
-                <select name="tri" class="form-select">
+                <label for="tri" class="form-label">Trier par</label>
+                <select name="tri" id="tri" class="form-select">
                     <option value="nom" <?= ($tri ?? 'nom') === 'nom' ? 'selected' : '' ?>>
-                        Trier par nom
+                        Nom
                     </option>
 
                     <option value="prenom" <?= ($tri ?? '') === 'prenom' ? 'selected' : '' ?>>
-                        Trier par prénom
+                        Prénom
                     </option>
 
                     <option value="email" <?= ($tri ?? '') === 'email' ? 'selected' : '' ?>>
-                        Trier par e-mail
+                        E-mail
                     </option>
                 </select>
             </div>
 
             <!-- Sens du tri -->
             <div class="col-md-2">
-                <select name="ordre" class="form-select">
+                <label for="ordre" class="form-label">Ordre</label>
+                <select name="ordre" id="ordre" class="form-select">
                     <option value="ASC" <?= ($ordre ?? 'ASC') === 'ASC' ? 'selected' : '' ?>>
                         Croissant
                     </option>
@@ -78,73 +77,82 @@ function e($valeur): string
             </div>
 
             <!-- Boutons -->
-            <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">
+            <div class="col-md-2 d-flex align-items-end gap-2">
+                <button type="submit" class="btn btn-primary flex-fill">
                     Appliquer
                 </button>
+
+                <a href="/clients" class="btn btn-outline-secondary" title="Réinitialiser">
+                    Réinitialiser
+                </a>
             </div>
 
         </div>
 
-        <div class="mt-2">
-            <a href="/clients" class="btn btn-secondary btn-sm">
-                Réinitialiser
-            </a>
-        </div>
+    </div>
 
-    </form>
+</form>
+
+<!-- Liste des clients -->
+<div class="card">
+
+    <div class="card-header">
+        <h5>Liste des clients</h5>
+    </div>
 
     <?php if (empty($clients)): ?>
 
-        <p>Aucun client enregistré.</p>
+        <div class="empty-state">Aucun client enregistré.</div>
 
     <?php else: ?>
 
-        <table border="1" cellpadding="8" cellspacing="0">
+        <div class="table-responsive">
 
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Prénom</th>
-                    <th>Adresse e-mail</th>
-                    <th>Adresse</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
+            <table class="table table-hover align-middle">
 
-            <tbody>
-
-                <?php foreach ($clients as $client): ?>
-
+                <thead>
                     <tr>
-                        <td><?= e($client['nom']) ?></td>
-                        <td><?= e($client['prenom']) ?></td>
-                        <td><?= e($client['email']) ?></td>
-                        <td><?= e($client['adresse'] ?? 'Non renseignée') ?></td>
-
-                        <td>
-                            <a href="/clients/<?= e($client['id']) ?>">
-                                Consulter
-                            </a>
-
-                            <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
-                                <a href="/clients/modifier/<?= e($client['id']) ?>">
-                                    Modifier
-                                </a>
-                            <?php endif; ?>
-                        </td>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Adresse e-mail</th>
+                        <th>Adresse</th>
+                        <th>Actions</th>
                     </tr>
+                </thead>
 
-                <?php endforeach; ?>
+                <tbody>
 
-            </tbody>
+                    <?php foreach ($clients as $client): ?>
 
-        </table>
+                        <tr>
+                            <td><strong><?= e($client['nom']) ?></strong></td>
+                            <td><?= e($client['prenom']) ?></td>
+                            <td><?= e($client['email']) ?></td>
+                            <td><?= e($client['adresse'] ?? 'Non renseignée') ?></td>
+
+                            <td class="table-actions">
+                                <a href="/clients/<?= e($client['id']) ?>" class="btn btn-outline-primary btn-sm">
+                                    Consulter
+                                </a>
+
+                                <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
+                                    <a href="/clients/modifier/<?= e($client['id']) ?>" class="btn btn-outline-secondary btn-sm">
+                                        Modifier
+                                    </a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                </tbody>
+
+            </table>
+
+        </div>
 
     <?php endif; ?>
 
-    <script src="/js/client-list.js" defer></script>
+</div>
 
-</body>
-
-</html>
+<script src="/js/client-list.js" defer></script>

@@ -1,8 +1,10 @@
 <?php
 
-function hCommandeCreate($value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+if (!function_exists('hCommandeCreate')) {
+    function hCommandeCreate($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 $valeursLignes = $values['lignes'] ?? [];
@@ -43,331 +45,318 @@ $indexInitial = max(array_keys($valeursLignes)) + 1;
 
 ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<div class="page-head">
 
-    <title>Clinique vétérinaire</title>
-
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-    <!-- Notre design -->
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-
-<div class="container">
-
-    <div class="mb-4">
-        <a href="/commandes" class="btn btn-outline-secondary btn-sm">
-            ← Retour aux consultations
-        </a>
-
-        <h2 class="mt-3">Nouvelle consultation</h2>
-        <p>Renseignez les informations de la consultation et ses prescriptions.</p>
+    <div>
+        <h1 class="page-title">Nouvelle consultation</h1>
+        <p class="page-sub">Renseignez les informations de la consultation et ses prescriptions.</p>
     </div>
 
-    <?php if (!empty($errors['general'])): ?>
+    <div class="page-actions">
+        <a href="/commandes" class="btn btn-outline-secondary">
+            ← Retour aux consultations
+        </a>
+    </div>
 
-        <div class="alert alert-danger">
-            <?= hCommandeCreate($errors['general']) ?>
+</div>
+
+<?php if (!empty($errors['general'])): ?>
+
+    <div class="alert alert-danger">
+        <?= hCommandeCreate($errors['general']) ?>
+    </div>
+
+<?php endif; ?>
+
+<form
+    id="commandeForm"
+    action="/commandes/nouvelle"
+    method="POST">
+
+    <input
+        type="hidden"
+        name="submission_token"
+        value="<?= hCommandeCreate($token) ?>">
+
+    <!-- Informations de la consultation -->
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h5>Informations de la consultation</h5>
         </div>
 
-    <?php endif; ?>
+        <div class="card-body">
 
-    <form
-        id="commandeForm"
-        action="/commandes/nouvelle"
-        method="POST">
+            <div class="row g-3">
 
-        <input
-            type="hidden"
-            name="submission_token"
-            value="<?= hCommandeCreate($token) ?>">
+                <!-- Client -->
+                <div class="col-md-6">
 
-        <!-- Informations de la commande -->
-        <div class="card mb-4">
+                    <label for="id_utilisateur" class="form-label">
+                        Client <span class="text-danger">*</span>
+                    </label>
 
-            <div class="card-header">
-                <h5 class="mb-0">Informations de la consultation</h5>
-            </div>
+                    <select
+                        name="id_utilisateur"
+                        id="id_utilisateur"
+                        class="form-select"
+                        required>
 
-            <div class="card-body">
+                        <option value="">Sélectionner un client</option>
 
-                <div class="row g-3">
+                        <?php foreach ($clients as $client): ?>
 
-                    <!-- Client -->
-                    <div class="col-md-6">
+                            <option
+                                value="<?= (int) $client['id'] ?>"
+                                <?= (string) ($values['id_utilisateur'] ?? '') === (string) $client['id'] ? 'selected' : '' ?>>
+                                <?= hCommandeCreate(
+                                    $client['nom'] . ' ' . $client['prenom']
+                                ) ?>
+                                (<?= hCommandeCreate($client['email']) ?>)
+                            </option>
 
-                        <label for="id_utilisateur" class="form-label">
-                            Client <span class="text-danger">*</span>
-                        </label>
+                        <?php endforeach; ?>
 
-                        <select
-                            name="id_utilisateur"
-                            id="id_utilisateur"
-                            class="form-select"
-                            required>
+                    </select>
 
-                            <option value="">Sélectionner un client</option>
-
-                            <?php foreach ($clients as $client): ?>
-
-                                <option
-                                    value="<?= (int) $client['id'] ?>"
-                                    <?= (string) ($values['id_utilisateur'] ?? '') === (string) $client['id'] ? 'selected' : '' ?>>
-                                    <?= hCommandeCreate(
-                                        $client['nom'] . ' ' . $client['prenom']
-                                    ) ?>
-                                    (<?= hCommandeCreate($client['email']) ?>)
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-
-                        <?php if (!empty($errors['id_utilisateur'])): ?>
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeCreate($errors['id_utilisateur']) ?>
-                            </div>
-                        <?php endif; ?>
-
-                    </div>
-
-                    <!-- Animal -->
-                    <div class="col-md-6">
-
-                        <label for="id_animal" class="form-label">
-                            Animal <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            name="id_animal"
-                            id="id_animal"
-                            class="form-select"
-                            required>
-
-                            <option value="">Sélectionner un animal</option>
-
-                            <?php foreach ($animaux as $animal): ?>
-
-                                <option
-                                    value="<?= (int) $animal['id'] ?>"
-                                    <?= (string) ($values['id_animal'] ?? '') === (string) $animal['id'] ? 'selected' : '' ?>>
-                                    <?= hCommandeCreate($animal['nom']) ?>
-                                    - <?= hCommandeCreate($animal['espece']) ?>
-                                    (<?= hCommandeCreate($animal['race']) ?>)
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-
-                        <?php if (!empty($errors['id_animal'])): ?>
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeCreate($errors['id_animal']) ?>
-                            </div>
-                        <?php endif; ?>
-
-                        <div id="animalMessage" class="form-text">
-                            Sélectionnez d'abord un client.
+                    <?php if (!empty($errors['id_utilisateur'])): ?>
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeCreate($errors['id_utilisateur']) ?>
                         </div>
-
-                    </div>
-
-                    <!-- Date -->
-                    <div class="col-md-6">
-
-                        <label for="date" class="form-label">
-                            Date et heure <span class="text-danger">*</span>
-                        </label>
-
-                        <input
-                            type="datetime-local"
-                            name="date"
-                            id="date"
-                            class="form-control"
-                            value="<?= hCommandeCreate($values['date'] ?? '') ?>"
-                            min="2000-01-01T00:00"
-                            max="<?= date('Y-m-d\TH:i') ?>"
-                            required>
-
-                        <?php if (!empty($errors['date'])): ?>
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeCreate($errors['date']) ?>
-                            </div>
-                        <?php endif; ?>
-
-                    </div>
+                    <?php endif; ?>
 
                 </div>
 
-            </div>
+                <!-- Animal -->
+                <div class="col-md-6">
 
-        </div>
+                    <label for="id_animal" class="form-label">
+                        Animal <span class="text-danger">*</span>
+                    </label>
 
-        <!-- Prescriptions -->
-        <div class="card mb-4">
+                    <select
+                        name="id_animal"
+                        id="id_animal"
+                        class="form-select"
+                        required>
 
-            <div class="card-header d-flex justify-content-between align-items-center">
+                        <option value="">Sélectionner un animal</option>
 
-                <h5 class="mb-0">Prescriptions</h5>
+                        <?php foreach ($animaux as $animal): ?>
 
-                <button
-                    type="button"
-                    id="addLine"
-                    class="btn btn-outline-primary btn-sm">
-                    + Ajouter une ligne
-                </button>
+                            <option
+                                value="<?= (int) $animal['id'] ?>"
+                                <?= (string) ($values['id_animal'] ?? '') === (string) $animal['id'] ? 'selected' : '' ?>>
+                                <?= hCommandeCreate($animal['nom']) ?>
+                                - <?= hCommandeCreate($animal['espece']) ?>
+                                (<?= hCommandeCreate($animal['race']) ?>)
+                            </option>
 
-            </div>
+                        <?php endforeach; ?>
 
-            <div class="card-body">
+                    </select>
 
-                <?php if (!empty($errors['lignes']) && is_string($errors['lignes'])): ?>
-
-                    <div class="alert alert-danger">
-                        <?= hCommandeCreate($errors['lignes']) ?>
-                    </div>
-
-                <?php endif; ?>
-
-                <div id="lignesContainer">
-
-                    <?php foreach ($valeursLignes as $index => $ligne): ?>
-
-                        <div class="row g-3 align-items-end prescription-row mb-3">
-
-                            <!-- Produit / service -->
-                            <div class="col-md-5">
-
-                                <label class="form-label">
-                                    Produit ou service <span class="text-danger">*</span>
-                                </label>
-
-                                <select
-                                    name="lignes[<?= (int) $index ?>][id_produit]"
-                                    class="form-select produit-select"
-                                    required>
-
-                                    <option value="">
-                                        Sélectionner un produit ou service
-                                    </option>
-
-                                    <?php foreach ($catalogue as $produit): ?>
-
-                                        <option
-                                            value="<?= (int) $produit['id'] ?>"
-                                            data-prix="<?= hCommandeCreate($produit['prix']) ?>"
-                                            <?= (string) ($ligne['id_produit'] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>>
-                                            [<?= hCommandeCreate($produit['nature']) ?> -
-                                            <?= hCommandeCreate($produit['categorie']) ?>]
-                                            <?= hCommandeCreate($produit['nom_produit']) ?>
-                                            (<?= number_format((float) $produit['prix'], 2, ',', ' ') ?>)
-                                        </option>
-
-                                    <?php endforeach; ?>
-
-                                </select>
-
-                                <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
-                                    <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($ligneErrors[$index]['id_produit']) ?>
-                                    </div>
-                                <?php endif; ?>
-
-                            </div>
-
-                            <!-- Quantité -->
-                            <div class="col-md-2">
-
-                                <label class="form-label">
-                                    Quantité <span class="text-danger">*</span>
-                                </label>
-
-                                <input
-                                    type="number"
-                                    name="lignes[<?= (int) $index ?>][quantite]"
-                                    class="form-control"
-                                    value="<?= hCommandeCreate($ligne['quantite'] ?? 1) ?>"
-                                    min="1"
-                                    max="9999"
-                                    step="1"
-                                    required>
-
-                            </div>
-
-                            <!-- Prix unitaire -->
-                            <div class="col-md-3">
-
-                                <label class="form-label">
-                                    Prix unitaire (facultatif)
-                                </label>
-
-                                <input
-                                    type="number"
-                                    name="lignes[<?= (int) $index ?>][prix_unitaire]"
-                                    class="form-control"
-                                    value="<?= hCommandeCreate($ligne['prix_unitaire'] ?? '') ?>"
-                                    placeholder="Prix du catalogue si vide"
-                                    min="0"
-                                    max="999999999.99"
-                                    step="0.01">
-
-                                <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
-                                    <div class="text-danger small mt-1">
-                                        <?= hCommandeCreate($ligneErrors[$index]['prix_unitaire']) ?>
-                                    </div>
-                                <?php endif; ?>
-
-                            </div>
-
-                            <!-- Suppression -->
-                            <div class="col-md-2">
-
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-danger removeLine w-100">
-                                    Supprimer
-                                </button>
-
-                            </div>
-
+                    <?php if (!empty($errors['id_animal'])): ?>
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeCreate($errors['id_animal']) ?>
                         </div>
+                    <?php endif; ?>
 
-                    <?php endforeach; ?>
+                    <div id="animalMessage" class="form-text">
+                        Sélectionnez d'abord un client.
+                    </div>
 
                 </div>
 
-                <div class="form-text mt-3">
-                    Laissez le prix vide pour utiliser automatiquement le prix enregistré dans le catalogue.
+                <!-- Date -->
+                <div class="col-md-6">
+
+                    <label for="date" class="form-label">
+                        Date et heure <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        name="date"
+                        id="date"
+                        class="form-control"
+                        value="<?= hCommandeCreate($values['date'] ?? '') ?>"
+                        min="2000-01-01T00:00"
+                        max="<?= date('Y-m-d\TH:i') ?>"
+                        required>
+
+                    <?php if (!empty($errors['date'])): ?>
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeCreate($errors['date']) ?>
+                        </div>
+                    <?php endif; ?>
+
                 </div>
 
             </div>
 
         </div>
 
-        <!-- Boutons -->
-        <div class="d-flex justify-content-end gap-2 mb-5">
+    </div>
 
-            <a href="/commandes" class="btn btn-outline-secondary">
-                Annuler
-            </a>
+    <!-- Prescriptions -->
+    <div class="card mb-4">
+
+        <div class="card-header d-flex justify-content-between align-items-center">
+
+            <h5>Prescriptions</h5>
 
             <button
-                type="submit"
-                id="submitCommande"
-                class="btn btn-primary">
-                Enregistrer la consultation
+                type="button"
+                id="addLine"
+                class="btn btn-outline-primary btn-sm">
+                + Ajouter une ligne
             </button>
 
         </div>
 
-    </form>
+        <div class="card-body">
 
-</div>
+            <?php if (!empty($errors['lignes']) && is_string($errors['lignes'])): ?>
+
+                <div class="alert alert-danger">
+                    <?= hCommandeCreate($errors['lignes']) ?>
+                </div>
+
+            <?php endif; ?>
+
+            <div id="lignesContainer">
+
+                <?php foreach ($valeursLignes as $index => $ligne): ?>
+
+                    <div class="row g-3 align-items-end prescription-row mb-3">
+
+                        <!-- Produit / service -->
+                        <div class="col-md-5">
+
+                            <label class="form-label">
+                                Produit ou service <span class="text-danger">*</span>
+                            </label>
+
+                            <select
+                                name="lignes[<?= (int) $index ?>][id_produit]"
+                                class="form-select produit-select"
+                                required>
+
+                                <option value="">
+                                    Sélectionner un produit ou service
+                                </option>
+
+                                <?php foreach ($catalogue as $produit): ?>
+
+                                    <option
+                                        value="<?= (int) $produit['id'] ?>"
+                                        data-prix="<?= hCommandeCreate($produit['prix']) ?>"
+                                        <?= (string) ($ligne['id_produit'] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>>
+                                        [<?= hCommandeCreate($produit['nature']) ?> -
+                                        <?= hCommandeCreate($produit['categorie']) ?>]
+                                        <?= hCommandeCreate($produit['nom_produit']) ?>
+                                        (<?= number_format((float) $produit['prix'], 2, ',', ' ') ?>)
+                                    </option>
+
+                                <?php endforeach; ?>
+
+                            </select>
+
+                            <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
+                                <div class="text-danger small mt-1">
+                                    <?= hCommandeCreate($ligneErrors[$index]['id_produit']) ?>
+                                </div>
+                            <?php endif; ?>
+
+                        </div>
+
+                        <!-- Quantité -->
+                        <div class="col-md-2">
+
+                            <label class="form-label">
+                                Quantité <span class="text-danger">*</span>
+                            </label>
+
+                            <input
+                                type="number"
+                                name="lignes[<?= (int) $index ?>][quantite]"
+                                class="form-control"
+                                value="<?= hCommandeCreate($ligne['quantite'] ?? 1) ?>"
+                                min="1"
+                                max="9999"
+                                step="1"
+                                required>
+
+                        </div>
+
+                        <!-- Prix unitaire -->
+                        <div class="col-md-3">
+
+                            <label class="form-label">
+                                Prix unitaire (facultatif)
+                            </label>
+
+                            <input
+                                type="number"
+                                name="lignes[<?= (int) $index ?>][prix_unitaire]"
+                                class="form-control"
+                                value="<?= hCommandeCreate($ligne['prix_unitaire'] ?? '') ?>"
+                                placeholder="Prix du catalogue si vide"
+                                min="0"
+                                max="999999999.99"
+                                step="0.01">
+
+                            <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
+                                <div class="text-danger small mt-1">
+                                    <?= hCommandeCreate($ligneErrors[$index]['prix_unitaire']) ?>
+                                </div>
+                            <?php endif; ?>
+
+                        </div>
+
+                        <!-- Suppression -->
+                        <div class="col-md-2">
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger removeLine w-100">
+                                Supprimer
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                <?php endforeach; ?>
+
+            </div>
+
+            <div class="form-text mt-3">
+                Laissez le prix vide pour utiliser automatiquement le prix enregistré dans le catalogue.
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Boutons -->
+    <div class="form-actions mb-4">
+
+        <a href="/commandes" class="btn btn-outline-secondary">
+            Annuler
+        </a>
+
+        <button
+            type="submit"
+            id="submitCommande"
+            class="btn btn-primary">
+            Enregistrer la consultation
+        </button>
+
+    </div>
+
+</form>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {

@@ -1,77 +1,95 @@
-<!DOCTYPE html>
-<html lang="fr">
+<?php
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier mon profil</title>
-</head>
+$h = function ($valeur): string {
+    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+};
 
-<body>
+?>
 
-    <h1>Modifier mon profil</h1>
+<div class="page-head">
 
-    <form action="/profil/modifier" method="POST">
+    <div>
+        <h1 class="page-title">Modifier mon profil</h1>
+        <p class="page-sub">Mettez à jour vos informations personnelles.</p>
+    </div>
 
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= htmlspecialchars(Csrf::generateToken()) ?>"
-        >
+</div>
 
-        <div>
-            <label for="nom">Nom :</label>
-            <input
-                type="text"
-                id="nom"
-                name="nom"
-                value="<?= htmlspecialchars($values['nom']) ?>"
-                required
-            >
-            <span><?= htmlspecialchars($errors['nom']) ?></span>
+<form action="/profil/modifier" method="POST" class="card">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= $h(Csrf::generateToken()) ?>">
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom</label>
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    class="form-control <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>"
+                    value="<?= $h($values['nom'] ?? '') ?>"
+                    required>
+                <?php if (!empty($errors['nom'])): ?>
+                    <span class="field-error"><?= $h($errors['nom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom</label>
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    class="form-control <?= !empty($errors['prenom']) ? 'is-invalid' : '' ?>"
+                    value="<?= $h($values['prenom'] ?? '') ?>"
+                    required>
+                <?php if (!empty($errors['prenom'])): ?>
+                    <span class="field-error"><?= $h($errors['prenom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="email" class="form-label">Adresse e-mail</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    class="form-control <?= !empty($errors['email']) ? 'is-invalid' : '' ?>"
+                    value="<?= $h($values['email'] ?? '') ?>"
+                    required>
+                <?php if (!empty($errors['email'])): ?>
+                    <span class="field-error"><?= $h($errors['email']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="adresse" class="form-label">Adresse physique</label>
+                <input
+                    type="text"
+                    id="adresse"
+                    name="adresse"
+                    class="form-control <?= !empty($errors['adresse']) ? 'is-invalid' : '' ?>"
+                    value="<?= $h($values['adresse'] ?? '') ?>">
+                <?php if (!empty($errors['adresse'])): ?>
+                    <span class="field-error"><?= $h($errors['adresse']) ?></span>
+                <?php endif; ?>
+            </div>
+
         </div>
 
-        <div>
-            <label for="prenom">Prénom :</label>
-            <input
-                type="text"
-                id="prenom"
-                name="prenom"
-                value="<?= htmlspecialchars($values['prenom']) ?>"
-                required
-            >
-            <span><?= htmlspecialchars($errors['prenom']) ?></span>
+    </div>
+
+    <div class="card-body pt-0">
+        <div class="form-actions">
+            <a href="/profil" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
         </div>
+    </div>
 
-        <div>
-            <label for="email">Adresse e-mail :</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="<?= htmlspecialchars($values['email']) ?>"
-                required
-            >
-            <span><?= htmlspecialchars($errors['email']) ?></span>
-        </div>
-
-        <div>
-            <label for="adresse">Adresse physique :</label>
-            <input
-                type="text"
-                id="adresse"
-                name="adresse"
-                value="<?= htmlspecialchars($values['adresse']) ?>"
-            >
-            <span><?= htmlspecialchars($errors['adresse']) ?></span>
-        </div>
-
-        <button type="submit">Enregistrer les modifications</button>
-
-    </form>
-
-    <a href="/profil">Annuler</a>
-
-</body>
-
-</html>
+</form>

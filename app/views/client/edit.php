@@ -1,15 +1,19 @@
 <?php
 
 // Fonction pour sécuriser les données affichées.
-function e($valeur): string
-{
-    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e($valeur): string
+    {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 // Vérifier si un champ contient une erreur.
-function cls_invalid(array $errors, string $champ): string
-{
-    return !empty($errors[$champ]) ? 'is-invalid' : '';
+if (!function_exists('cls_invalid')) {
+    function cls_invalid(array $errors, string $champ): string
+    {
+        return !empty($errors[$champ]) ? 'is-invalid' : '';
+    }
 }
 
 // Initialiser les tableaux si aucune donnée n'est transmise.
@@ -18,115 +22,111 @@ $errors = $errors ?? [];
 
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier un client</title>
-</head>
+    <div>
+        <h1 class="page-title">Modifier un client</h1>
+        <p class="page-sub">Mettez à jour les informations du client.</p>
+    </div>
 
-<body>
-
-    <h1>Modifier un client</h1>
-
-    <?php if (!empty($errors['general'])): ?>
-        <p style="color: red;">
-            <?= e($errors['general']) ?>
-        </p>
-    <?php endif; ?>
-
-    <form
-        method="POST"
-        action="/clients/modifier/<?= e($client['id']) ?>">
-
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(Csrf::generateToken()) ?>">
-
-        <div>
-            <label for="nom">Nom :</label>
-
-            <input
-                type="text"
-                id="nom"
-                name="nom"
-                value="<?= e($values['nom'] ?? $client['nom'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'nom') ?>"
-                required>
-
-            <?php if (!empty($errors['nom'])): ?>
-                <p style="color: red;">
-                    <?= e($errors['nom']) ?>
-                </p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="prenom">Prénom :</label>
-
-            <input
-                type="text"
-                id="prenom"
-                name="prenom"
-                value="<?= e($values['prenom'] ?? $client['prenom'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'prenom') ?>"
-                required>
-
-            <?php if (!empty($errors['prenom'])): ?>
-                <p style="color: red;">
-                    <?= e($errors['prenom']) ?>
-                </p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="email">Adresse e-mail :</label>
-
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="<?= e($values['email'] ?? $client['email'] ?? '') ?>"
-                class="<?= cls_invalid($errors, 'email') ?>"
-                required>
-
-            <?php if (!empty($errors['email'])): ?>
-                <p style="color: red;">
-                    <?= e($errors['email']) ?>
-                </p>
-            <?php endif; ?>
-        </div>
-
-        <div>
-            <label for="adresse">Adresse :</label>
-
-            <textarea
-                id="adresse"
-                name="adresse"
-                class="<?= cls_invalid($errors, 'adresse') ?>"><?= e($values['adresse'] ?? $client['adresse'] ?? '') ?></textarea>
-
-            <?php if (!empty($errors['adresse'])): ?>
-                <p style="color: red;">
-                    <?= e($errors['adresse']) ?>
-                </p>
-            <?php endif; ?>
-        </div>
-
-        <button type="submit">
-            Enregistrer les modifications
-        </button>
-
-    </form>
-
-    <p>
-        <a href="/clients/<?= e($client['id']) ?>">
+    <div class="page-actions">
+        <a href="/clients/<?= e($client['id']) ?>" class="btn btn-outline-secondary">
             Annuler et revenir à la fiche du client
         </a>
-    </p>
+    </div>
 
-</body>
+</div>
 
-</html>
+<?php if (!empty($errors['general'])): ?>
+    <div class="alert alert-danger">
+        <?= e($errors['general']) ?>
+    </div>
+<?php endif; ?>
+
+<form
+    method="POST"
+    action="/clients/modifier/<?= e($client['id']) ?>"
+    class="card">
+
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= e(Csrf::generateToken()) ?>">
+
+    <div class="card-body">
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom</label>
+
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    value="<?= e($values['nom'] ?? $client['nom'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'nom') ?>"
+                    required>
+
+                <?php if (!empty($errors['nom'])): ?>
+                    <span class="field-error"><?= e($errors['nom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-md-6">
+                <label for="prenom" class="form-label">Prénom</label>
+
+                <input
+                    type="text"
+                    id="prenom"
+                    name="prenom"
+                    value="<?= e($values['prenom'] ?? $client['prenom'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'prenom') ?>"
+                    required>
+
+                <?php if (!empty($errors['prenom'])): ?>
+                    <span class="field-error"><?= e($errors['prenom']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-12">
+                <label for="email" class="form-label">Adresse e-mail</label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    value="<?= e($values['email'] ?? $client['email'] ?? '') ?>"
+                    class="form-control <?= cls_invalid($errors, 'email') ?>"
+                    required>
+
+                <?php if (!empty($errors['email'])): ?>
+                    <span class="field-error"><?= e($errors['email']) ?></span>
+                <?php endif; ?>
+            </div>
+
+            <div class="col-12">
+                <label for="adresse" class="form-label">Adresse</label>
+
+                <textarea
+                    id="adresse"
+                    name="adresse"
+                    class="form-control <?= cls_invalid($errors, 'adresse') ?>"><?= e($values['adresse'] ?? $client['adresse'] ?? '') ?></textarea>
+
+                <?php if (!empty($errors['adresse'])): ?>
+                    <span class="field-error"><?= e($errors['adresse']) ?></span>
+                <?php endif; ?>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card-body pt-0">
+        <div class="form-actions">
+            <a href="/clients/<?= e($client['id']) ?>" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+        </div>
+    </div>
+
+</form>

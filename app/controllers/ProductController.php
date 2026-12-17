@@ -26,7 +26,8 @@ class ProductController
         Flight::render('product/list', [
             'products' => $products,
             'categories' => $categories
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Produits & services']);
     }
 
     public function getListByCategorie($id)
@@ -38,7 +39,8 @@ class ProductController
         Flight::render('product/list', [
             'products' => $products,
             'categories' => $categories
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Produits & services']);
     }
 
     public function saveProduct() {

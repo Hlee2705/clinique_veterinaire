@@ -1,8 +1,10 @@
 <?php
 
-function hCommandeEdit($value): string
-{
-    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+if (!function_exists('hCommandeEdit')) {
+    function hCommandeEdit($value): string
+    {
+        return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 $valeursLignes = $values['lignes'] ?? [];
@@ -46,443 +48,419 @@ $indexInitial = empty($valeursLignes)
 
 ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<div class="page-head">
 
-    <title>
-        Modifier la consultation #<?= (int) $idCommande ?>
-        - Clinique vétérinaire
-    </title>
-
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
-
-    <!-- Notre design -->
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-
-<div class="container">
-
-    <!-- En-tête -->
-    <div class="mb-4">
-
-        <a
-            href="/commandes/<?= (int) $idCommande ?>"
-            class="btn btn-outline-secondary btn-sm">
-            ← Retour à la fiche
-        </a>
-
-        <h2 class="mt-3">
+    <div>
+        <h1 class="page-title">
             Modifier la consultation #<?= (int) $idCommande ?>
-        </h2>
+        </h1>
 
-        <p>
+        <p class="page-sub">
             Modifiez les informations de la consultation et ses prescriptions.
         </p>
+    </div>
+
+    <div class="page-actions">
+        <a
+            href="/commandes/<?= (int) $idCommande ?>"
+            class="btn btn-outline-secondary">
+            ← Retour à la fiche
+        </a>
+    </div>
+
+</div>
+
+<!-- Erreur générale -->
+<?php if (!empty($errors['general'])): ?>
+
+    <div class="alert alert-danger">
+        <?= hCommandeEdit($errors['general']) ?>
+    </div>
+
+<?php endif; ?>
+
+<form
+    id="commandeForm"
+    action="/commandes/modifier/<?= (int) $idCommande ?>"
+    method="POST">
+
+    <input
+        type="hidden"
+        name="submission_token"
+        value="<?= hCommandeEdit($token) ?>">
+
+    <!-- ========================================= -->
+    <!-- INFORMATIONS DE LA CONSULTATION           -->
+    <!-- ========================================= -->
+
+    <div class="card mb-4">
+
+        <div class="card-header">
+            <h5>Informations de la consultation</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-3">
+
+                <!-- Client -->
+                <div class="col-md-6">
+
+                    <label for="id_utilisateur" class="form-label">
+                        Client <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        name="id_utilisateur"
+                        id="id_utilisateur"
+                        class="form-select"
+                        required>
+
+                        <option value="">
+                            Sélectionner un client
+                        </option>
+
+                        <?php foreach ($clients as $client): ?>
+
+                            <option
+                                value="<?= (int) $client['id'] ?>"
+                                <?= (string) ($values['id_utilisateur'] ?? '') === (string) $client['id'] ? 'selected' : '' ?>>
+
+                                <?= hCommandeEdit(
+                                    $client['nom'] . ' ' . $client['prenom']
+                                ) ?>
+
+                                (<?= hCommandeEdit($client['email']) ?>)
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                    <?php if (!empty($errors['id_utilisateur'])): ?>
+
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeEdit($errors['id_utilisateur']) ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+                <!-- Animal -->
+                <div class="col-md-6">
+
+                    <label for="id_animal" class="form-label">
+                        Animal <span class="text-danger">*</span>
+                    </label>
+
+                    <select
+                        name="id_animal"
+                        id="id_animal"
+                        class="form-select"
+                        required>
+
+                        <option value="">
+                            Sélectionner un animal
+                        </option>
+
+                        <?php foreach ($animaux as $animal): ?>
+
+                            <option
+                                value="<?= (int) $animal['id'] ?>"
+                                <?= (string) ($values['id_animal'] ?? '') === (string) $animal['id'] ? 'selected' : '' ?>>
+
+                                <?= hCommandeEdit($animal['nom']) ?>
+                                - <?= hCommandeEdit($animal['espece']) ?>
+                                (<?= hCommandeEdit($animal['race']) ?>)
+
+                            </option>
+
+                        <?php endforeach; ?>
+
+                    </select>
+
+                    <?php if (!empty($errors['id_animal'])): ?>
+
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeEdit($errors['id_animal']) ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                    <div id="animalMessage" class="form-text">
+                        Les animaux affichés appartiennent au client sélectionné.
+                    </div>
+
+                </div>
+
+                <!-- Date -->
+                <div class="col-md-6">
+
+                    <label for="date" class="form-label">
+                        Date et heure <span class="text-danger">*</span>
+                    </label>
+
+                    <input
+                        type="datetime-local"
+                        name="date"
+                        id="date"
+                        class="form-control"
+                        value="<?= hCommandeEdit($values['date'] ?? '') ?>"
+                        min="2000-01-01T00:00"
+                        max="<?= date('Y-m-d\TH:i') ?>"
+                        required>
+
+                    <?php if (!empty($errors['date'])): ?>
+
+                        <div class="text-danger small mt-1">
+                            <?= hCommandeEdit($errors['date']) ?>
+                        </div>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
 
-    <!-- Erreur générale -->
-    <?php if (!empty($errors['general'])): ?>
+    <!-- ========================================= -->
+    <!-- PRESCRIPTIONS                             -->
+    <!-- ========================================= -->
 
-        <div class="alert alert-danger">
-            <?= hCommandeEdit($errors['general']) ?>
-        </div>
+    <div class="card mb-4">
 
-    <?php endif; ?>
+        <div class="card-header d-flex justify-content-between align-items-center">
 
-    <form
-        id="commandeForm"
-        action="/commandes/modifier/<?= (int) $idCommande ?>"
-        method="POST">
-
-        <input
-            type="hidden"
-            name="submission_token"
-            value="<?= hCommandeEdit($token) ?>">
-
-        <!-- ========================================= -->
-        <!-- INFORMATIONS DE LA CONSULTATION           -->
-        <!-- ========================================= -->
-
-        <div class="card mb-4">
-
-            <div class="card-header">
-                <h5 class="mb-0">
-                    Informations de la consultation
-                </h5>
-            </div>
-
-            <div class="card-body">
-
-                <div class="row g-3">
-
-                    <!-- Client -->
-                    <div class="col-md-6">
-
-                        <label for="id_utilisateur" class="form-label">
-                            Client <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            name="id_utilisateur"
-                            id="id_utilisateur"
-                            class="form-select"
-                            required>
-
-                            <option value="">
-                                Sélectionner un client
-                            </option>
-
-                            <?php foreach ($clients as $client): ?>
-
-                                <option
-                                    value="<?= (int) $client['id'] ?>"
-                                    <?= (string) ($values['id_utilisateur'] ?? '') === (string) $client['id'] ? 'selected' : '' ?>>
-
-                                    <?= hCommandeEdit(
-                                        $client['nom'] . ' ' . $client['prenom']
-                                    ) ?>
-
-                                    (<?= hCommandeEdit($client['email']) ?>)
-
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-
-                        <?php if (!empty($errors['id_utilisateur'])): ?>
-
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeEdit($errors['id_utilisateur']) ?>
-                            </div>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                    <!-- Animal -->
-                    <div class="col-md-6">
-
-                        <label for="id_animal" class="form-label">
-                            Animal <span class="text-danger">*</span>
-                        </label>
-
-                        <select
-                            name="id_animal"
-                            id="id_animal"
-                            class="form-select"
-                            required>
-
-                            <option value="">
-                                Sélectionner un animal
-                            </option>
-
-                            <?php foreach ($animaux as $animal): ?>
-
-                                <option
-                                    value="<?= (int) $animal['id'] ?>"
-                                    <?= (string) ($values['id_animal'] ?? '') === (string) $animal['id'] ? 'selected' : '' ?>>
-
-                                    <?= hCommandeEdit($animal['nom']) ?>
-                                    - <?= hCommandeEdit($animal['espece']) ?>
-                                    (<?= hCommandeEdit($animal['race']) ?>)
-
-                                </option>
-
-                            <?php endforeach; ?>
-
-                        </select>
-
-                        <?php if (!empty($errors['id_animal'])): ?>
-
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeEdit($errors['id_animal']) ?>
-                            </div>
-
-                        <?php endif; ?>
-
-                        <div id="animalMessage" class="form-text">
-                            Les animaux affichés appartiennent au client sélectionné.
-                        </div>
-
-                    </div>
-
-                    <!-- Date -->
-                    <div class="col-md-6">
-
-                        <label for="date" class="form-label">
-                            Date et heure <span class="text-danger">*</span>
-                        </label>
-
-                        <input
-                            type="datetime-local"
-                            name="date"
-                            id="date"
-                            class="form-control"
-                            value="<?= hCommandeEdit($values['date'] ?? '') ?>"
-                            min="2000-01-01T00:00"
-                            max="<?= date('Y-m-d\TH:i') ?>"
-                            required>
-
-                        <?php if (!empty($errors['date'])): ?>
-
-                            <div class="text-danger small mt-1">
-                                <?= hCommandeEdit($errors['date']) ?>
-                            </div>
-
-                        <?php endif; ?>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- ========================================= -->
-        <!-- PRESCRIPTIONS                             -->
-        <!-- ========================================= -->
-
-        <div class="card mb-4">
-
-            <div class="card-header d-flex justify-content-between align-items-center">
-
-                <h5 class="mb-0">
-                    Prescriptions
-                </h5>
-
-                <button
-                    type="button"
-                    id="addLine"
-                    class="btn btn-outline-primary btn-sm">
-
-                    + Ajouter une ligne
-
-                </button>
-
-            </div>
-
-            <div class="card-body">
-
-                <!-- Erreurs générales des prescriptions -->
-                <?php if (!empty($errors['lignes']) && is_string($errors['lignes'])): ?>
-
-                    <div class="alert alert-danger">
-                        <?= hCommandeEdit($errors['lignes']) ?>
-                    </div>
-
-                <?php endif; ?>
-
-                <div class="table-responsive">
-
-                    <table class="table align-middle mb-0">
-
-                        <thead>
-
-                            <tr>
-
-                                <th style="width: 45%">
-                                    Produit ou service <span class="text-danger">*</span>
-                                </th>
-
-                                <th style="width: 15%">
-                                    Quantité <span class="text-danger">*</span>
-                                </th>
-
-                                <th style="width: 25%">
-                                    Prix unitaire (facultatif)
-                                </th>
-
-                                <th style="width: 15%"></th>
-
-                            </tr>
-
-                        </thead>
-
-                        <tbody id="lignesContainer">
-
-                            <?php foreach ($valeursLignes as $index => $ligne): ?>
-
-                                <tr class="prescription-row">
-
-                                    <!-- Produit -->
-                                    <td>
-
-                                        <input
-                                            type="hidden"
-                                            name="lignes[<?= (int) $index ?>][id_ligne]"
-                                            value="<?= hCommandeEdit($ligne['id_ligne'] ?? '') ?>">
-
-                                        <select
-                                            name="lignes[<?= (int) $index ?>][id_produit]"
-                                            class="form-select produit-select"
-                                            required>
-
-                                            <option value="">
-                                                Sélectionner un produit ou service
-                                            </option>
-
-                                            <?php foreach ($catalogue as $produit): ?>
-
-                                                <option
-                                                    value="<?= (int) $produit['id'] ?>"
-                                                    data-prix="<?= hCommandeEdit($produit['prix']) ?>"
-                                                    <?= (string) ($ligne['id_produit'] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>>
-
-                                                    [<?= hCommandeEdit($produit['nature']) ?> -
-                                                    <?= hCommandeEdit($produit['categorie']) ?>]
-
-                                                    <?= hCommandeEdit($produit['nom_produit']) ?>
-
-                                                    (<?= number_format(
-                                                            (float) $produit['prix'],
-                                                            2,
-                                                            ',',
-                                                            ' '
-                                                        ) ?>)
-
-                                                </option>
-
-                                            <?php endforeach; ?>
-
-                                        </select>
-
-                                        <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
-
-                                            <div class="text-danger small mt-1">
-                                                <?= hCommandeEdit($ligneErrors[$index]['id_produit']) ?>
-                                            </div>
-
-                                        <?php endif; ?>
-
-                                        <?php if (!empty($ligneErrors[$index]['general'])): ?>
-
-                                            <div class="text-danger small mt-1">
-                                                <?= hCommandeEdit($ligneErrors[$index]['general']) ?>
-                                            </div>
-
-                                        <?php endif; ?>
-
-                                    </td>
-
-                                    <!-- Quantité -->
-                                    <td>
-
-                                        <input
-                                            type="number"
-                                            name="lignes[<?= (int) $index ?>][quantite]"
-                                            class="form-control"
-                                            value="<?= hCommandeEdit($ligne['quantite'] ?? 1) ?>"
-                                            min="1"
-                                            max="9999"
-                                            step="1"
-                                            required>
-
-                                        <?php if (!empty($ligneErrors[$index]['quantite'])): ?>
-
-                                            <div class="text-danger small mt-1">
-                                                <?= hCommandeEdit($ligneErrors[$index]['quantite']) ?>
-                                            </div>
-
-                                        <?php endif; ?>
-
-                                    </td>
-
-                                    <!-- Prix -->
-                                    <td>
-
-                                        <input
-                                            type="number"
-                                            name="lignes[<?= (int) $index ?>][prix_unitaire]"
-                                            class="form-control"
-                                            value="<?= hCommandeEdit($ligne['prix_unitaire'] ?? '') ?>"
-                                            placeholder="Prix du catalogue si vide"
-                                            min="0"
-                                            max="999999999.99"
-                                            step="0.01">
-
-                                        <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
-
-                                            <div class="text-danger small mt-1">
-                                                <?= hCommandeEdit($ligneErrors[$index]['prix_unitaire']) ?>
-                                            </div>
-
-                                        <?php endif; ?>
-
-                                    </td>
-
-                                    <!-- Suppression -->
-                                    <td>
-
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-danger btn-sm removeLine w-100">
-
-                                            Supprimer
-
-                                        </button>
-
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                        </tbody>
-
-                    </table>
-
-                </div>
-
-                <div class="form-text mt-3">
-
-                    Laissez le prix vide pour utiliser automatiquement le prix enregistré dans le catalogue.
-
-                    Une ligne supprimée ici est retirée de la consultation à l'enregistrement.
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <!-- ========================================= -->
-        <!-- BOUTONS                                   -->
-        <!-- ========================================= -->
-
-        <div class="d-flex justify-content-end gap-2 mb-5">
-
-            <a
-                href="/commandes/<?= (int) $idCommande ?>"
-                class="btn btn-outline-secondary">
-
-                Annuler
-
-            </a>
+            <h5>Prescriptions</h5>
 
             <button
-                type="submit"
-                id="submitCommande"
-                class="btn btn-primary">
+                type="button"
+                id="addLine"
+                class="btn btn-outline-primary btn-sm">
 
-                Enregistrer les modifications
+                + Ajouter une ligne
 
             </button>
 
         </div>
 
-    </form>
+        <div class="card-body">
 
-</div>
+            <!-- Erreurs générales des prescriptions -->
+            <?php if (!empty($errors['lignes']) && is_string($errors['lignes'])): ?>
+
+                <div class="alert alert-danger">
+                    <?= hCommandeEdit($errors['lignes']) ?>
+                </div>
+
+            <?php endif; ?>
+
+            <div class="table-responsive">
+
+                <table class="table align-middle mb-0">
+
+                    <thead>
+
+                        <tr>
+
+                            <th style="width: 45%">
+                                Produit ou service <span class="text-danger">*</span>
+                            </th>
+
+                            <th style="width: 15%">
+                                Quantité <span class="text-danger">*</span>
+                            </th>
+
+                            <th style="width: 25%">
+                                Prix unitaire (facultatif)
+                            </th>
+
+                            <th style="width: 15%"></th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="lignesContainer">
+
+                        <?php foreach ($valeursLignes as $index => $ligne): ?>
+
+                            <tr class="prescription-row">
+
+                                <!-- Produit -->
+                                <td>
+
+                                    <input
+                                        type="hidden"
+                                        name="lignes[<?= (int) $index ?>][id_ligne]"
+                                        value="<?= hCommandeEdit($ligne['id_ligne'] ?? '') ?>">
+
+                                    <select
+                                        name="lignes[<?= (int) $index ?>][id_produit]"
+                                        class="form-select produit-select"
+                                        required>
+
+                                        <option value="">
+                                            Sélectionner un produit ou service
+                                        </option>
+
+                                        <?php foreach ($catalogue as $produit): ?>
+
+                                            <option
+                                                value="<?= (int) $produit['id'] ?>"
+                                                data-prix="<?= hCommandeEdit($produit['prix']) ?>"
+                                                <?= (string) ($ligne['id_produit'] ?? '') === (string) $produit['id'] ? 'selected' : '' ?>>
+
+                                                [<?= hCommandeEdit($produit['nature']) ?> -
+                                                <?= hCommandeEdit($produit['categorie']) ?>]
+
+                                                <?= hCommandeEdit($produit['nom_produit']) ?>
+
+                                                (<?= number_format(
+                                                        (float) $produit['prix'],
+                                                        2,
+                                                        ',',
+                                                        ' '
+                                                    ) ?>)
+
+                                            </option>
+
+                                        <?php endforeach; ?>
+
+                                    </select>
+
+                                    <?php if (!empty($ligneErrors[$index]['id_produit'])): ?>
+
+                                        <div class="text-danger small mt-1">
+                                            <?= hCommandeEdit($ligneErrors[$index]['id_produit']) ?>
+                                        </div>
+
+                                    <?php endif; ?>
+
+                                    <?php if (!empty($ligneErrors[$index]['general'])): ?>
+
+                                        <div class="text-danger small mt-1">
+                                            <?= hCommandeEdit($ligneErrors[$index]['general']) ?>
+                                        </div>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                                <!-- Quantité -->
+                                <td>
+
+                                    <input
+                                        type="number"
+                                        name="lignes[<?= (int) $index ?>][quantite]"
+                                        class="form-control"
+                                        value="<?= hCommandeEdit($ligne['quantite'] ?? 1) ?>"
+                                        min="1"
+                                        max="9999"
+                                        step="1"
+                                        required>
+
+                                    <?php if (!empty($ligneErrors[$index]['quantite'])): ?>
+
+                                        <div class="text-danger small mt-1">
+                                            <?= hCommandeEdit($ligneErrors[$index]['quantite']) ?>
+                                        </div>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                                <!-- Prix -->
+                                <td>
+
+                                    <input
+                                        type="number"
+                                        name="lignes[<?= (int) $index ?>][prix_unitaire]"
+                                        class="form-control"
+                                        value="<?= hCommandeEdit($ligne['prix_unitaire'] ?? '') ?>"
+                                        placeholder="Prix du catalogue si vide"
+                                        min="0"
+                                        max="999999999.99"
+                                        step="0.01">
+
+                                    <?php if (!empty($ligneErrors[$index]['prix_unitaire'])): ?>
+
+                                        <div class="text-danger small mt-1">
+                                            <?= hCommandeEdit($ligneErrors[$index]['prix_unitaire']) ?>
+                                        </div>
+
+                                    <?php endif; ?>
+
+                                </td>
+
+                                <!-- Suppression -->
+                                <td>
+
+                                    <button
+                                        type="button"
+                                        class="btn btn-outline-danger btn-sm removeLine w-100">
+
+                                        Supprimer
+
+                                    </button>
+
+                                </td>
+
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="form-text mt-3">
+
+                Laissez le prix vide pour utiliser automatiquement le prix enregistré dans le catalogue.
+
+                Une ligne supprimée ici est retirée de la consultation à l'enregistrement.
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ========================================= -->
+    <!-- BOUTONS                                   -->
+    <!-- ========================================= -->
+
+    <div class="form-actions mb-4">
+
+        <a
+            href="/commandes/<?= (int) $idCommande ?>"
+            class="btn btn-outline-secondary">
+
+            Annuler
+
+        </a>
+
+        <button
+            type="submit"
+            id="submitCommande"
+            class="btn btn-primary">
+
+            Enregistrer les modifications
+
+        </button>
+
+    </div>
+
+</form>
 
 <script>
-    alert("TEST JAVASCRIPT");
     console.log("JavaScript fonctionne");
     (function() {
 

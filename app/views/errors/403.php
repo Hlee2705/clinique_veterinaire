@@ -1,13 +1,6 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Accès interdit - Clinique vétérinaire</title>
-</head>
-<body>
+<div class="error-page">
 
-    <h1>Erreur 403</h1>
+    <p class="error-code">403</p>
 
     <h2>Accès interdit</h2>
 
@@ -16,7 +9,6 @@
         pour accéder à cette page.
     </p>
 
-    <a href="/">Retour à l'accueil</a>
+    <a href="/" class="btn btn-primary">Retour à l'accueil</a>
 
-</body>
-</html>
+</div>

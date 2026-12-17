@@ -1,53 +1,42 @@
 <?php
 
-function hCommande($value): string
-{
-    return htmlspecialchars(
-        (string) $value,
-        ENT_QUOTES,
-        'UTF-8'
-    );
+if (!function_exists('hCommande')) {
+    function hCommande($value): string
+    {
+        return htmlspecialchars(
+            (string) $value,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+    }
 }
 
 ?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- En-tête -->
+<div class="page-head">
 
-    <title>Consultations - Clinique vétérinaire</title>
+    <div>
+        <h1 class="page-title">Consultations</h1>
 
-    <!-- Bootstrap -->
-    <link
-        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+        <p class="page-sub">
+            Liste générale des consultations vétérinaires.
+        </p>
+    </div>
 
-    <!-- Notre design -->
-    <link rel="stylesheet" href="/css/style.css">
-</head>
-
-<div class="container py-4">
-
-    <!-- En-tête -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-
-        <div>
-            <h2>Consultations</h2>
-
-            <p class="text-muted mb-0">
-                Liste générale des consultations vétérinaires.
-            </p>
-        </div>
-
+    <div class="page-actions">
         <a href="/commandes/nouvelle" class="btn btn-primary">
             + Nouvelle consultation
         </a>
-
     </div>
 
+</div>
 
-    <!-- Recherche et filtres -->
-    <form method="GET" action="/commandes" class="card p-3 mb-4">
+
+<!-- Recherche et filtres -->
+<form method="GET" action="/commandes" class="card filters">
+
+    <div class="card-body">
 
         <div class="row g-3">
 
@@ -191,270 +180,266 @@ function hCommande($value): string
 
         </div>
 
-    </form>
+    </div>
+
+</form>
 
 
-    <!-- Résultats -->
-    <div class="card">
+<!-- Résultats -->
+<div class="card">
 
-        <div class="card-body">
+    <div class="card-header d-flex justify-content-between align-items-center">
 
-            <div class="mb-3">
+        <h5>Liste des consultations</h5>
 
-                <strong>
-                    <?= (int) $total ?>
-                </strong>
+        <span class="text-muted small">
+            <strong><?= (int) $total ?></strong>
+            consultation(s) trouvée(s)
+        </span>
 
-                consultation(s) trouvée(s).
+    </div>
 
-            </div>
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>N°</th>
+                    <th>Date</th>
+                    <th>Client</th>
+                    <th>Animal</th>
+                    <th>Prescriptions</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
 
 
-            <div class="table-responsive">
+            <tbody>
 
-                <table class="table table-hover align-middle">
+                <?php if (empty($commandes)): ?>
 
-                    <thead>
+                    <tr>
+
+                        <td colspan="7" class="text-center py-4 text-muted">
+
+                            Aucune consultation trouvée.
+
+                        </td>
+
+                    </tr>
+
+                <?php else: ?>
+
+                    <?php foreach ($commandes as $commande): ?>
 
                         <tr>
 
-                            <th>N°</th>
-                            <th>Date</th>
-                            <th>Client</th>
-                            <th>Animal</th>
-                            <th>Prescriptions</th>
-                            <th>Total</th>
-                            <th>Actions</th>
-
-                        </tr>
-
-                    </thead>
-
-
-                    <tbody>
-
-                        <?php if (empty($commandes)): ?>
-
-                            <tr>
-
-                                <td colspan="7" class="text-center py-4">
-
-                                    Aucune consultation trouvée.
-
-                                </td>
-
-                            </tr>
-
-                        <?php else: ?>
-
-                            <?php foreach ($commandes as $commande): ?>
-
-                                <tr>
-
-                                    <!-- Identifiant -->
-                                    <td>
-
-                                        <a
-                                            href="/commandes/<?= (int) $commande['id'] ?>"
-                                            class="fw-bold text-decoration-none">
-
-                                            #<?= (int) $commande['id'] ?>
-
-                                        </a>
-
-                                    </td>
-
-
-                                    <!-- Date -->
-                                    <td>
-
-                                        <?= hCommande(
-                                            date(
-                                                'd/m/Y H:i',
-                                                strtotime($commande['date'])
-                                            )
-                                        ) ?>
-
-                                    </td>
-
-
-                                    <!-- Client -->
-                                    <td>
-
-                                        <strong>
-
-                                            <?= hCommande(
-                                                $commande['nom'] . ' ' . $commande['prenom']
-                                            ) ?>
-
-                                        </strong>
-
-                                    </td>
-
-
-                                    <!-- Animal -->
-                                    <td>
-
-                                        <?= hCommande($commande['animal']) ?>
-
-                                    </td>
-
-
-                                    <!-- Nombre de prescriptions -->
-                                    <td>
-
-                                        <span class="badge bg-info text-dark">
-
-                                            <?= (int) (
-                                                $commande['nombre_prescriptions'] ?? 0
-                                            ) ?>
-
-                                        </span>
-
-                                    </td>
-
-
-                                    <!-- Total (prescriptions = consultation) -->
-                                    <td>
-
-                                        <strong>
-
-                                            <?= number_format(
-                                                (float) $commande['total_commande'],
-                                                2,
-                                                ',',
-                                                ' '
-                                            ) ?> Ar
-
-                                        </strong>
-
-                                    </td>
-
-
-                                    <!-- Actions -->
-                                    <td>
-
-                                        <a
-                                            href="/commandes/<?= (int) $commande['id'] ?>"
-                                            class="btn btn-sm btn-outline-primary">
-
-                                            Voir la fiche
-
-                                        </a>
-
-                                        <a
-                                            href="/commandes/modifier/<?= (int) $commande['id'] ?>"
-                                            class="btn btn-sm btn-outline-secondary">
-
-                                            Modifier
-
-                                        </a>
-
-                                    </td>
-
-                                </tr>
-
-                            <?php endforeach; ?>
-
-                        <?php endif; ?>
-
-                    </tbody>
-
-                </table>
-
-            </div>
-
-
-            <!-- Pagination -->
-
-            <?php if ($totalPages > 1): ?>
-
-                <nav aria-label="Pagination des consultations">
-
-                    <ul class="pagination justify-content-center mt-4">
-
-                        <?php
-
-                        $params = [
-                            'recherche' => $recherche,
-                            'id_nature' => $idNature,
-                            'total_min' => $totalMin,
-                            'total_max' => $totalMax,
-                            'date_debut' => $dateDebut,
-                            'date_fin' => $dateFin
-                        ];
-
-                        ?>
-
-
-                        <!-- Page précédente -->
-
-                        <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-
-                            <a
-                                class="page-link"
-                                href="?<?= http_build_query(
-                                            array_merge($params, [
-                                                'page' => max(1, $page - 1)
-                                            ])
-                                        ) ?>">
-
-                                Précédent
-
-                            </a>
-
-                        </li>
-
-
-                        <!-- Numéros de pages -->
-
-                        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-
-                            <li class="page-item <?= $i === $page ? 'active' : '' ?>">
+                            <!-- Identifiant -->
+                            <td>
 
                                 <a
-                                    class="page-link"
-                                    href="?<?= http_build_query(
-                                                array_merge($params, [
-                                                    'page' => $i
-                                                ])
-                                            ) ?>">
+                                    href="/commandes/<?= (int) $commande['id'] ?>"
+                                    class="fw-bold text-decoration-none">
 
-                                    <?= $i ?>
+                                    #<?= (int) $commande['id'] ?>
 
                                 </a>
 
-                            </li>
-
-                        <?php endfor; ?>
+                            </td>
 
 
-                        <!-- Page suivante -->
+                            <!-- Date -->
+                            <td>
 
-                        <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+                                <?= hCommande(
+                                    date(
+                                        'd/m/Y H:i',
+                                        strtotime($commande['date'])
+                                    )
+                                ) ?>
 
-                            <a
-                                class="page-link"
-                                href="?<?= http_build_query(
-                                            array_merge($params, [
-                                                'page' => min($totalPages, $page + 1)
-                                            ])
-                                        ) ?>">
+                            </td>
 
-                                Suivant
 
-                            </a>
+                            <!-- Client -->
+                            <td>
 
-                        </li>
+                                <strong>
 
-                    </ul>
+                                    <?= hCommande(
+                                        $commande['nom'] . ' ' . $commande['prenom']
+                                    ) ?>
 
-                </nav>
+                                </strong>
 
-            <?php endif; ?>
+                            </td>
 
-        </div>
+
+                            <!-- Animal -->
+                            <td>
+
+                                <?= hCommande($commande['animal']) ?>
+
+                            </td>
+
+
+                            <!-- Nombre de prescriptions -->
+                            <td>
+
+                                <span class="badge bg-info text-dark">
+
+                                    <?= (int) (
+                                        $commande['nombre_prescriptions'] ?? 0
+                                    ) ?>
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Total (prescriptions = consultation) -->
+                            <td>
+
+                                <strong>
+
+                                    <?= number_format(
+                                        (float) $commande['total_commande'],
+                                        2,
+                                        ',',
+                                        ' '
+                                    ) ?> Ar
+
+                                </strong>
+
+                            </td>
+
+
+                            <!-- Actions -->
+                            <td class="table-actions">
+
+                                <a
+                                    href="/commandes/<?= (int) $commande['id'] ?>"
+                                    class="btn btn-sm btn-outline-primary">
+
+                                    Voir la fiche
+
+                                </a>
+
+                                <a
+                                    href="/commandes/modifier/<?= (int) $commande['id'] ?>"
+                                    class="btn btn-sm btn-outline-secondary">
+
+                                    Modifier
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+            </tbody>
+
+        </table>
 
     </div>
 
 </div>
+
+
+<!-- Pagination -->
+
+<?php if ($totalPages > 1): ?>
+
+    <nav aria-label="Pagination des consultations">
+
+        <ul class="pagination justify-content-center mt-4">
+
+            <?php
+
+            $params = [
+                'recherche' => $recherche,
+                'id_nature' => $idNature,
+                'total_min' => $totalMin,
+                'total_max' => $totalMax,
+                'date_debut' => $dateDebut,
+                'date_fin' => $dateFin
+            ];
+
+            ?>
+
+
+            <!-- Page précédente -->
+
+            <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+
+                <a
+                    class="page-link"
+                    href="?<?= http_build_query(
+                                array_merge($params, [
+                                    'page' => max(1, $page - 1)
+                                ])
+                            ) ?>">
+
+                    Précédent
+
+                </a>
+
+            </li>
+
+
+            <!-- Numéros de pages -->
+
+            <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+
+                <li class="page-item <?= $i === $page ? 'active' : '' ?>">
+
+                    <a
+                        class="page-link"
+                        href="?<?= http_build_query(
+                                    array_merge($params, [
+                                        'page' => $i
+                                    ])
+                                ) ?>">
+
+                        <?= $i ?>
+
+                    </a>
+
+                </li>
+
+            <?php endfor; ?>
+
+
+            <!-- Page suivante -->
+
+            <li class="page-item <?= $page >= $totalPages ? 'disabled' : '' ?>">
+
+                <a
+                    class="page-link"
+                    href="?<?= http_build_query(
+                                array_merge($params, [
+                                    'page' => min($totalPages, $page + 1)
+                                ])
+                            ) ?>">
+
+                    Suivant
+
+                </a>
+
+            </li>
+
+        </ul>
+
+    </nav>
+
+<?php endif; ?>

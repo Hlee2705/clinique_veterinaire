@@ -1,187 +1,169 @@
 <?php
 
-function e($valeur): string
-{
-    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e($valeur): string
+    {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 // Initialiser les erreurs si aucune erreur n'a été transmise.
 $errors = $errors ?? [];
 
 // Vérifier si un champ possède une erreur.
-function cls_invalid(array $errors, string $field): string
-{
-    return !empty($errors[$field]) ? 'is-invalid' : '';
+if (!function_exists('cls_invalid')) {
+    function cls_invalid(array $errors, string $field): string
+    {
+        return !empty($errors[$field]) ? 'is-invalid' : '';
+    }
 }
 
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Modifier un animal</title>
+    <div>
+        <h1 class="page-title">Modifier un animal</h1>
+        <p class="page-sub"><?= e($animal['nom']) ?></p>
+    </div>
 
-    <style>
-        .erreur {
-            color: red;
-            font-size: 0.9em;
-            margin-top: 5px;
-        }
+    <div class="page-actions">
+        <a href="/animals/<?= e($animal['id']) ?>" class="btn btn-outline-secondary">Annuler</a>
+    </div>
 
-        .is-invalid {
-            border: 1px solid red;
-        }
+</div>
 
-        .erreur-generale {
-            color: white;
-            background-color: #dc3545;
-            padding: 10px;
-            margin-bottom: 15px;
-        }
-    </style>
-</head>
+<?php if (!empty($errors['general'])): ?>
+    <div class="alert alert-danger">
+        <?= e($errors['general']) ?>
+    </div>
+<?php endif; ?>
 
-<body>
+<form method="POST" action="/animals/modifier/<?= e($animal['id']) ?>" class="card">
 
-    <h1>Modifier un animal</h1>
+    <!-- Protection CSRF -->
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= e(Csrf::generateToken()) ?>">
 
-    <?php if (!empty($errors['general'])): ?>
-        <div class="erreur-generale">
-            <?= e($errors['general']) ?>
-        </div>
-    <?php endif; ?>
+    <div class="card-body">
 
-    <form method="POST" action="/animals/modifier/<?= e($animal['id']) ?>">
+        <div class="row g-3">
 
-        <!-- Protection CSRF -->
-        <input
-            type="hidden"
-            name="csrf_token"
-            value="<?= e(Csrf::generateToken()) ?>">
+            <div class="col-md-6">
+                <label for="nom" class="form-label">Nom</label>
 
-        <div>
-            <label for="nom">Nom :</label>
+                <input
+                    type="text"
+                    id="nom"
+                    name="nom"
+                    class="form-control <?= cls_invalid($errors, 'nom') ?>"
+                    value="<?= e($animal['nom']) ?>"
+                    required>
 
-            <input
-                type="text"
-                id="nom"
-                name="nom"
-                class="<?= cls_invalid($errors, 'nom') ?>"
-                value="<?= e($animal['nom']) ?>"
-                required>
+                <?php if (!empty($errors['nom'])): ?>
+                    <span class="field-error"><?= e($errors['nom']) ?></span>
+                <?php endif; ?>
+            </div>
 
-            <?php if (!empty($errors['nom'])): ?>
-                <div class="erreur">
-                    <?= e($errors['nom']) ?>
-                </div>
-            <?php endif; ?>
-        </div>
+            <div class="col-md-6">
+                <label for="poids" class="form-label">Poids (kg)</label>
 
-        <div>
-            <label for="id_espece">Espèce :</label>
+                <input
+                    type="number"
+                    id="poids"
+                    name="poids"
+                    step="0.01"
+                    min="0.01"
+                    class="form-control <?= cls_invalid($errors, 'poids') ?>"
+                    value="<?= e($animal['poids']) ?>"
+                    required>
 
-            <select
-                id="id_espece"
-                name="id_espece"
-                class="<?= cls_invalid($errors, 'id_espece') ?>"
-                required>
+                <?php if (!empty($errors['poids'])): ?>
+                    <span class="field-error"><?= e($errors['poids']) ?></span>
+                <?php endif; ?>
+            </div>
 
-                <?php foreach ($especes as $espece): ?>
+            <div class="col-md-6">
+                <label for="id_espece" class="form-label">Espèce</label>
 
-                    <option
-                        value="<?= e($espece['id']) ?>"
-                        <?= (int) $animal['id_espece'] === (int) $espece['id'] ? 'selected' : '' ?>>
-                        <?= e($espece['libelle']) ?>
-                    </option>
+                <select
+                    id="id_espece"
+                    name="id_espece"
+                    class="form-select <?= cls_invalid($errors, 'id_espece') ?>"
+                    required>
 
-                <?php endforeach; ?>
+                    <?php foreach ($especes as $espece): ?>
 
-            </select>
+                        <option
+                            value="<?= e($espece['id']) ?>"
+                            <?= (int) $animal['id_espece'] === (int) $espece['id'] ? 'selected' : '' ?>>
+                            <?= e($espece['libelle']) ?>
+                        </option>
 
-            <?php if (!empty($errors['id_espece'])): ?>
-                <div class="erreur">
-                    <?= e($errors['id_espece']) ?>
-                </div>
-            <?php endif; ?>
-        </div>
+                    <?php endforeach; ?>
 
-        <div>
-            <label for="id_race">Race :</label>
+                </select>
 
-            <select
-                id="id_race"
-                name="id_race"
-                class="<?= cls_invalid($errors, 'id_race') ?>"
-                required>
+                <?php if (!empty($errors['id_espece'])): ?>
+                    <span class="field-error"><?= e($errors['id_espece']) ?></span>
+                <?php endif; ?>
+            </div>
 
-                <?php foreach ($races as $race): ?>
+            <div class="col-md-6">
+                <label for="id_race" class="form-label">Race</label>
 
-                    <option
-                        value="<?= e($race['id']) ?>"
-                        <?= (int) $animal['id_race'] === (int) $race['id'] ? 'selected' : '' ?>>
-                        <?= e($race['libelle']) ?>
-                    </option>
+                <select
+                    id="id_race"
+                    name="id_race"
+                    class="form-select <?= cls_invalid($errors, 'id_race') ?>"
+                    required>
 
-                <?php endforeach; ?>
+                    <?php foreach ($races as $race): ?>
 
-            </select>
+                        <option
+                            value="<?= e($race['id']) ?>"
+                            <?= (int) $animal['id_race'] === (int) $race['id'] ? 'selected' : '' ?>>
+                            <?= e($race['libelle']) ?>
+                        </option>
 
-            <?php if (!empty($errors['id_race'])): ?>
-                <div class="erreur">
-                    <?= e($errors['id_race']) ?>
-                </div>
-            <?php endif; ?>
-        </div>
+                    <?php endforeach; ?>
 
-        <div>
-            <label for="dtn">Date de naissance :</label>
+                </select>
 
-            <input
-                type="date"
-                id="dtn"
-                name="dtn"
-                max="<?= date('Y-m-d') ?>"
-                class="<?= cls_invalid($errors, 'dtn') ?>"
-                value="<?= e($animal['dtn'] ?? '') ?>">
+                <?php if (!empty($errors['id_race'])): ?>
+                    <span class="field-error"><?= e($errors['id_race']) ?></span>
+                <?php endif; ?>
+            </div>
 
-            <?php if (!empty($errors['dtn'])): ?>
-                <div class="erreur">
-                    <?= e($errors['dtn']) ?>
-                </div>
-            <?php endif; ?>
+            <div class="col-md-6">
+                <label for="dtn" class="form-label">Date de naissance</label>
+
+                <input
+                    type="date"
+                    id="dtn"
+                    name="dtn"
+                    max="<?= date('Y-m-d') ?>"
+                    class="form-control <?= cls_invalid($errors, 'dtn') ?>"
+                    value="<?= e($animal['dtn'] ?? '') ?>">
+
+                <?php if (!empty($errors['dtn'])): ?>
+                    <span class="field-error"><?= e($errors['dtn']) ?></span>
+                <?php endif; ?>
+            </div>
+
         </div>
 
-        <div>
-            <label for="poids">Poids (kg) :</label>
+    </div>
 
-            <input
-                type="number"
-                id="poids"
-                name="poids"
-                step="0.01"
-                min="0.01"
-                class="<?= cls_invalid($errors, 'poids') ?>"
-                value="<?= e($animal['poids']) ?>"
-                required>
-
-            <?php if (!empty($errors['poids'])): ?>
-                <div class="erreur">
-                    <?= e($errors['poids']) ?>
-                </div>
-            <?php endif; ?>
+    <div class="card-body pt-0">
+        <div class="form-actions">
+            <a href="/animals/<?= e($animal['id']) ?>" class="btn btn-outline-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
         </div>
+    </div>
 
-        <button type="submit">Enregistrer les modifications</button>
+</form>
 
-        <a href="/animals/<?= e($animal['id']) ?>">Annuler</a>
-
-    </form>
-
-    <script src="/js/animal-form.js" defer></script>
-
-</body>
-
-</html>
+<script src="/js/animal-form.js" defer></script>

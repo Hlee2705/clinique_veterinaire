@@ -1,48 +1,58 @@
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mon profil</title>
-</head>
+    <div>
+        <h1 class="page-title">Mon profil</h1>
+        <p class="page-sub">Vos informations personnelles.</p>
+    </div>
 
-<body>
+    <div class="page-actions">
+        <a href="/profil/modifier" class="btn btn-primary">Modifier mon profil</a>
+        <a href="/" class="btn btn-outline-secondary">Retour à l'accueil</a>
+    </div>
 
-    <h1>Mon profil</h1>
+</div>
 
-    <section>
-        <h2>Informations personnelles</h2>
+<div class="card">
 
-        <p>
-            <strong>Nom :</strong>
-            <?= htmlspecialchars($user['nom']) ?>
-        </p>
+    <div class="card-header">
+        <h5>Informations personnelles</h5>
+    </div>
 
-        <p>
-            <strong>Prénom :</strong>
-            <?= htmlspecialchars($user['prenom']) ?>
-        </p>
+    <div class="card-body">
 
-        <p>
-            <strong>Email :</strong>
-            <?= htmlspecialchars($user['email']) ?>
-        </p>
+        <dl class="info-grid">
 
-        <p>
-            <strong>Adresse :</strong>
-            <?= htmlspecialchars($user['adresse'] ?? 'Non renseignée') ?>
-        </p>
+            <div class="info-item">
+                <dt>Nom</dt>
+                <dd><?= htmlspecialchars($user['nom'], ENT_QUOTES, 'UTF-8') ?></dd>
+            </div>
 
-        <p>
-            <strong>Rôle :</strong>
-            <?= htmlspecialchars($user['role']) ?>
-        </p>
+            <div class="info-item">
+                <dt>Prénom</dt>
+                <dd><?= htmlspecialchars($user['prenom'], ENT_QUOTES, 'UTF-8') ?></dd>
+            </div>
 
-    </section>
+            <div class="info-item">
+                <dt>Email</dt>
+                <dd><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></dd>
+            </div>
 
-    <a href="/">Retour à l'accueil</a>
+            <div class="info-item">
+                <dt>Adresse</dt>
+                <dd><?= htmlspecialchars($user['adresse'] ?? 'Non renseignée', ENT_QUOTES, 'UTF-8') ?></dd>
+            </div>
 
-</body>
+            <div class="info-item">
+                <dt>Rôle</dt>
+                <dd>
+                    <span class="badge badge-accent">
+                        <?= htmlspecialchars($user['role'], ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                </dd>
+            </div>
 
-</html>
+        </dl>
+
+    </div>
+
+</div>

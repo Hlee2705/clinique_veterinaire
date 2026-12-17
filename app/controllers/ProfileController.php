@@ -28,7 +28,8 @@ class ProfileController
         // Afficher la page du profil
         Flight::render('profile/show', [
             'user' => $user
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Mon profil']);
     }
 
     /**
@@ -67,7 +68,8 @@ class ProfileController
                 'email' => '',
                 'adresse' => ''
             ]
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier mon profil']);
     }
 
     /**
@@ -81,7 +83,8 @@ class ProfileController
 
         if (!Csrf::verifyToken($token)) {
             Flight::response()->status(403);
-            Flight::render('errors/403');
+            Flight::render('errors/403', [], 'content');
+            Flight::render('layouts/main', ['title' => 'Accès interdit']);
             return;
         }
 
@@ -114,7 +117,8 @@ class ProfileController
             Flight::render('profile/edit', [
                 'values' => $res['values'],
                 'errors' => $res['errors']
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Modifier mon profil']);
             return;
         }
 
@@ -153,14 +157,16 @@ class ProfileController
                     'email' => "Une erreur est survenue lors de l'enregistrement.",
                     'adresse' => ''
                 ]
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Modifier mon profil']);
         }
     }
 
     public static function showHome(): void
     {
         if (!Authorization::requireAuthentication()) return;
-        Flight::render('home');
+        Flight::render('home', [], 'content');
+        Flight::render('layouts/main', ['title' => 'Accueil']);
     }
 
     public static function showAdmin(): void

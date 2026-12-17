@@ -43,7 +43,8 @@ class AnimalController
                 'id_utilisateur' => ''
             ],
             'errors' => []
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Ajouter un animal']);
     }
 
     /**
@@ -110,7 +111,8 @@ class AnimalController
                     'id_utilisateur' => $_POST['id_utilisateur'] ?? ''
                 ]),
                 'errors' => $result['errors']
-            ]);
+            ], 'content');
+            Flight::render('layouts/main', ['title' => 'Ajouter un animal']);
 
             return;
         }
@@ -179,7 +181,8 @@ class AnimalController
             'idRace' => $idRace,
             'tri' => $tri,
             'ordre' => $ordre
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Animaux']);
     }
 
     /**
@@ -200,7 +203,8 @@ class AnimalController
 
         Flight::render('animals/show', [
             'animal' => $animal
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Fiche animal']);
     }
 
     /**
@@ -257,7 +261,8 @@ class AnimalController
             'animal' => $animal,
             'especes' => $especes,
             'races' => $races
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier un animal']);
     }
 
     /**
@@ -315,7 +320,8 @@ class AnimalController
             'especes' => $especes,
             'races' => $races,
             'errors' => $resultat['errors']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Modifier un animal']);
     }
 
     public function postDeleteAnimal(string $id): void
@@ -349,7 +355,8 @@ class AnimalController
         Flight::render('animals/show', [
             'animal' => $animal,
             'errors' => $resultat['errors']
-        ]);
+        ], 'content');
+        Flight::render('layouts/main', ['title' => 'Fiche animal']);
     }
 
     private function authorize(array $roles): bool

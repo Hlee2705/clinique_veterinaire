@@ -1,135 +1,170 @@
 <?php
 
 // Fonction pour sécuriser les données affichées.
-function e($valeur): string
-{
-    return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+if (!function_exists('e')) {
+    function e($valeur): string
+    {
+        return htmlspecialchars((string) $valeur, ENT_QUOTES, 'UTF-8');
+    }
 }
 
 ?>
 
-<!DOCTYPE html>
-<html lang="fr">
+<div class="page-head">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fiche client</title>
-</head>
-
-<body>
-
-    <h1>Fiche du client</h1>
-
-    <?php if (!empty($erreur)): ?>
-        <p style="color: red;">
-            <?= e($erreur) ?>
+    <div>
+        <h1 class="page-title">Fiche du client</h1>
+        <p class="page-sub">
+            <?= e($client['prenom']) ?> <?= e($client['nom']) ?>
         </p>
-    <?php endif; ?>
+    </div>
 
-    <h2>Informations personnelles</h2>
+    <div class="page-actions">
 
-    <p>
-        <strong>Nom :</strong>
-        <?= e($client['nom']) ?>
-    </p>
+        <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
+            <a href="/clients/modifier/<?= e($client['id']) ?>" class="btn btn-primary">
+                Modifier ce client
+            </a>
+        <?php endif; ?>
 
-    <p>
-        <strong>Prénom :</strong>
-        <?= e($client['prenom']) ?>
-    </p>
-
-    <p>
-        <strong>Adresse e-mail :</strong>
-        <?= e($client['email']) ?>
-    </p>
-
-    <p>
-        <strong>Adresse :</strong>
-        <?= e($client['adresse'] ?? 'Non renseignée') ?>
-    </p>
-
-    <hr>
-
-    <h2>Animaux associés</h2>
-
-    <?php if (empty($animaux)): ?>
-
-        <p>Ce client ne possède aucun animal enregistré.</p>
-
-    <?php else: ?>
-
-        <table border="1" cellpadding="8" cellspacing="0">
-
-            <thead>
-                <tr>
-                    <th>Nom</th>
-                    <th>Espèce</th>
-                    <th>Race</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-
-            <tbody>
-
-                <?php foreach ($animaux as $animal): ?>
-
-                    <tr>
-                        <td><?= e($animal['nom']) ?></td>
-                        <td><?= e($animal['espece']) ?></td>
-                        <td><?= e($animal['race']) ?></td>
-
-                        <td>
-                            <a href="/animals/<?= e($animal['id']) ?>">
-                                Consulter
-                            </a>
-                        </td>
-                    </tr>
-
-                <?php endforeach; ?>
-
-            </tbody>
-
-        </table>
-
-    <?php endif; ?>
-
-    <hr>
-
-    <h2>Actions</h2>
-
-    <?php if (Authorization::hasRole(['gestionnaire', 'admin'])): ?>
-
-        <a href="/clients/modifier/<?= e($client['id']) ?>">
-            Modifier ce client
+        <a href="/clients" class="btn btn-outline-secondary">
+            Retour à la liste des clients
         </a>
 
-    <?php endif; ?>
+    </div>
 
+</div>
+
+<?php if (!empty($erreur)): ?>
+    <div class="alert alert-danger">
+        <?= e($erreur) ?>
+    </div>
+<?php endif; ?>
+
+<div class="stack">
+
+    <!-- Informations personnelles -->
+    <div class="card">
+
+        <div class="card-header">
+            <h5>Informations personnelles</h5>
+        </div>
+
+        <div class="card-body">
+
+            <dl class="info-grid">
+
+                <div class="info-item">
+                    <dt>Nom</dt>
+                    <dd><?= e($client['nom']) ?></dd>
+                </div>
+
+                <div class="info-item">
+                    <dt>Prénom</dt>
+                    <dd><?= e($client['prenom']) ?></dd>
+                </div>
+
+                <div class="info-item">
+                    <dt>Adresse e-mail</dt>
+                    <dd><?= e($client['email']) ?></dd>
+                </div>
+
+                <div class="info-item">
+                    <dt>Adresse</dt>
+                    <dd><?= e($client['adresse'] ?? 'Non renseignée') ?></dd>
+                </div>
+
+            </dl>
+
+        </div>
+
+    </div>
+
+    <!-- Animaux associés -->
+    <div class="card">
+
+        <div class="card-header">
+            <h5>Animaux associés</h5>
+        </div>
+
+        <?php if (empty($animaux)): ?>
+
+            <div class="empty-state">Ce client ne possède aucun animal enregistré.</div>
+
+        <?php else: ?>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Espèce</th>
+                            <th>Race</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <?php foreach ($animaux as $animal): ?>
+
+                            <tr>
+                                <td><strong><?= e($animal['nom']) ?></strong></td>
+                                <td><?= e($animal['espece']) ?></td>
+                                <td><?= e($animal['race']) ?></td>
+
+                                <td class="table-actions">
+                                    <a href="/animals/<?= e($animal['id']) ?>" class="btn btn-outline-primary btn-sm">
+                                        Consulter
+                                    </a>
+                                </td>
+                            </tr>
+
+                        <?php endforeach; ?>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        <?php endif; ?>
+
+    </div>
+
+    <!-- Suppression (administrateur uniquement) -->
     <?php if (Authorization::hasRole(['admin'])): ?>
 
-        <form
-            method="POST"
-            action="/clients/supprimer/<?= e($client['id']) ?>"
-            onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+        <div class="card">
 
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="<?= e(Csrf::generateToken()) ?>">
+            <div class="card-header">
+                <h5>Zone sensible</h5>
+            </div>
 
-            <button type="submit">
-                Supprimer ce client
-            </button>
+            <div class="card-body">
 
-        </form>
+                <form
+                    method="POST"
+                    action="/clients/supprimer/<?= e($client['id']) ?>"
+                    onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= e(Csrf::generateToken()) ?>">
+
+                    <button type="submit" class="btn-delete">
+                        Supprimer ce client
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
 
     <?php endif; ?>
 
-    <p>
-        <a href="/clients">Retour à la liste des clients</a>
-    </p>
-
-</body>
-
-</html>
+</div>

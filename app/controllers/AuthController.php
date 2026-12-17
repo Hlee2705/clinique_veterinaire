@@ -23,7 +23,8 @@ class AuthController
         'confirm_password' => ''
       ],
       'success' => false
-    ]);
+    ], 'content');
+    Flight::render('layouts/main', ['title' => 'Inscription']);
   }
 
   /**
@@ -81,7 +82,8 @@ class AuthController
     if (!Csrf::verifyToken($token)) {
       Flight::response()->status(403);
 
-      Flight::render('errors/403');
+      Flight::render('errors/403', [], 'content');
+      Flight::render('layouts/main', ['title' => 'Accès interdit']);
 
       return;
     }
@@ -140,7 +142,8 @@ class AuthController
           'confirm_password' => ''
         ],
         'success' => true
-      ]);
+      ], 'content');
+      Flight::render('layouts/main', ['title' => 'Inscription']);
 
       return;
     }
@@ -150,7 +153,8 @@ class AuthController
       'values' => $res['values'],
       'errors' => $res['errors'],
       'success' => false
-    ]);
+    ], 'content');
+    Flight::render('layouts/main', ['title' => 'Inscription']);
   }
 
   // connexion
@@ -160,7 +164,8 @@ class AuthController
     Flight::render('auth/login', [
       'email' => '',
       'error' => ''
-    ]);
+    ], 'content');
+    Flight::render('layouts/main', ['title' => 'Connexion']);
   }
 
   // traiter la connexion d'un utilisateur
@@ -173,7 +178,8 @@ class AuthController
     if (!Csrf::verifyToken($token)) {
       Flight::response()->status(403);
 
-      Flight::render('errors/403');
+      Flight::render('errors/403', [], 'content');
+      Flight::render('layouts/main', ['title' => 'Accès interdit']);
 
       return;
     }
@@ -209,7 +215,8 @@ class AuthController
       Flight::render('auth/login', [
         'email' => $email,
         'error' => $e->getMessage()
-      ]);
+      ], 'content');
+      Flight::render('layouts/main', ['title' => 'Connexion']);
     }
   }
 
@@ -222,7 +229,8 @@ class AuthController
     // Vérifier le jeton CSRF
     if (!Csrf::verifyToken($token)) {
       Flight::response()->status(403);
-      Flight::render('errors/403');
+      Flight::render('errors/403', [], 'content');
+      Flight::render('layouts/main', ['title' => 'Accès interdit']);
       return;
     }
 
