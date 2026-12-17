@@ -149,6 +149,11 @@ Flight::route('GET /animals', ['animalController', 'showAnimals']);
 // Afficher la liste des animaux supprimés (admin uniquement)
 Flight::route('GET /animals/supprimes', ['animalController', 'showDeletedAnimals']);
 
+Flight::route(
+    'POST /animals/supprimer-definitivement/@id',
+    ['animalController', 'postDeleteAnimalPermanently']
+);
+
 // Afficher le formulaire d'ajout d'un animal
 Flight::route('GET /animals/ajouter', ['animalController', 'showCreateForm']);
 

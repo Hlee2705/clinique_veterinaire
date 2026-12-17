@@ -48,7 +48,7 @@ function e($value): string
                                 <th>Date de naissance</th>
                                 <th>Poids (kg)</th>
                                 <th>Date de suppression</th>
-                                <th>Action</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
 
@@ -65,21 +65,43 @@ function e($value): string
                                     <td><?= e($animal['deleted_at']) ?></td>
 
                                     <td>
-                                        <form
-                                            method="POST"
-                                            action="/animals/restaurer/<?= (int) $animal['id'] ?>"
-                                            onsubmit="return confirm('Voulez-vous vraiment restaurer cet animal ?');">
+                                        <div class="d-flex gap-2">
 
-                                            <input
-                                                type="hidden"
-                                                name="csrf_token"
-                                                value="<?= e(Csrf::generateToken()) ?>">
+                                            <!-- Restaurer l'animal -->
+                                            <form
+                                                method="POST"
+                                                action="/animals/restaurer/<?= (int) $animal['id'] ?>"
+                                                onsubmit="return confirm('Voulez-vous vraiment restaurer cet animal ?');">
 
-                                            <button type="submit" class="btn btn-success btn-sm">
-                                                Restaurer
-                                            </button>
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= e(Csrf::generateToken()) ?>">
 
-                                        </form>
+                                                <button type="submit" class="btn btn-success btn-sm">
+                                                    Restaurer
+                                                </button>
+
+                                            </form>
+
+                                            <!-- Supprimer définitivement l'animal -->
+                                            <form
+                                                method="POST"
+                                                action="/animals/supprimer-definitivement/<?= (int) $animal['id'] ?>"
+                                                onsubmit="return confirm('Attention ! Cette suppression est définitive et irréversible. Voulez-vous continuer ?');">
+
+                                                <input
+                                                    type="hidden"
+                                                    name="csrf_token"
+                                                    value="<?= e(Csrf::generateToken()) ?>">
+
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    Supprimer définitivement
+                                                </button>
+
+                                            </form>
+
+                                        </div>
                                     </td>
                                 </tr>
 

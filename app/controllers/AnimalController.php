@@ -414,4 +414,42 @@ class AnimalController
             'animaux' => $animaux
         ]);
     }
+
+    /**
+     * Supprimer définitivement un animal.
+     */
+    public function postDeleteAnimalPermanently(string $id): void
+    {
+        // Seul l'administrateur peut supprimer définitivement un animal.
+        if (!$this->authorize(['admin'])) return;
+
+        // Vérifier l'identifiant.
+        $id = $this->validateId(
+            $id,
+            'Identifiant de l\'animal invalide.'
+        );
+
+        if ($id === null) return;
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton de sécurité invalide.');
+            return;
+        }
+
+        // Demander au service de supprimer définitivement l'animal.
+        $resultat = $this->animalService->deleteAnimalPermanently($id);
+
+        if ($resultat['ok']) {
+            Flight::redirect('/animals/supprimes');
+            return;
+        }
+
+        // En cas d'échec, afficher le message d'erreur.
+        Flight::halt(
+            400,
+            $resultat['errors']['general']
+                ?? "La suppression définitive de l'animal a échoué."
+        );
+    }
 }

@@ -106,19 +106,16 @@ class AnimalRepository
         string $ordre = 'ASC'
     ): array {
 
-        // Définir les colonnes autorisées pour le tri.
         $colonnesAutorisees = [
             'nom' => 'a.nom',
             'dtn' => 'a.dtn',
             'poids' => 'a.poids'
         ];
 
-        // Vérifier le critère de tri.
         if (!array_key_exists($tri, $colonnesAutorisees)) {
             $tri = 'nom';
         }
 
-        // Vérifier le sens du tri.
         $ordre = strtoupper($ordre) === 'DESC' ? 'DESC' : 'ASC';
 
         $colonneTri = $colonnesAutorisees[$tri];
@@ -143,25 +140,21 @@ class AnimalRepository
 
         $parametres = [];
 
-        // Recherche par nom de l'animal.
         if ($recherche !== '') {
             $sql .= " AND a.nom LIKE :recherche";
             $parametres['recherche'] = '%' . $recherche . '%';
         }
 
-        // Filtrer par espèce.
         if ($idEspece !== null) {
             $sql .= " AND e.id = :idEspece";
             $parametres['idEspece'] = $idEspece;
         }
 
-        // Filtrer par race.
         if ($idRace !== null) {
             $sql .= " AND r.id = :idRace";
             $parametres['idRace'] = $idRace;
         }
 
-        // Ajouter le tri.
         $sql .= " ORDER BY $colonneTri $ordre";
 
         $stmt = $this->pdo->prepare($sql);
@@ -290,11 +283,11 @@ class AnimalRepository
     public function delete(int $id): bool
     {
         $sql = "
-        UPDATE animal
-        SET deleted_at = CURRENT_TIMESTAMP
-        WHERE id = :id
-          AND deleted_at IS NULL
-    ";
+            UPDATE animal
+            SET deleted_at = CURRENT_TIMESTAMP
+            WHERE id = :id
+              AND deleted_at IS NULL
+        ";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -311,11 +304,11 @@ class AnimalRepository
     public function findDeletedById(int $id): array|false
     {
         $sql = "
-        SELECT *
-        FROM animal
-        WHERE id = :id
-          AND deleted_at IS NOT NULL
-    ";
+            SELECT *
+            FROM animal
+            WHERE id = :id
+              AND deleted_at IS NOT NULL
+        ";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -332,11 +325,11 @@ class AnimalRepository
     public function restore(int $id): bool
     {
         $sql = "
-        UPDATE animal
-        SET deleted_at = NULL
-        WHERE id = :id
-          AND deleted_at IS NOT NULL
-    ";
+            UPDATE animal
+            SET deleted_at = NULL
+            WHERE id = :id
+              AND deleted_at IS NOT NULL
+        ";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -353,24 +346,114 @@ class AnimalRepository
     public function findDeletedAnimals(): array
     {
         $sql = "
-        SELECT
-            a.id,
-            a.nom,
-            a.dtn,
-            a.poids,
-            a.deleted_at,
-            r.libelle AS race,
-            e.libelle AS espece
-        FROM animal a
-        INNER JOIN race r ON a.id_race = r.id
-        INNER JOIN espece e ON r.id_espece = e.id
-        WHERE a.deleted_at IS NOT NULL
-        ORDER BY a.deleted_at DESC
-    ";
+            SELECT
+                a.id,
+                a.nom,
+                a.dtn,
+                a.poids,
+                a.deleted_at,
+                r.libelle AS race,
+                e.libelle AS espece
+            FROM animal a
+            INNER JOIN race r ON a.id_race = r.id
+            INNER JOIN espece e ON r.id_espece = e.id
+            WHERE a.deleted_at IS NOT NULL
+            ORDER BY a.deleted_at DESC
+        ";
 
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Vérifier si un animal possède encore des associations dans propriete.
+     */
+    public function hasAssociations(int $id): bool
+    {
+        $sql = "
+            SELECT COUNT(*)
+            FROM propriete
+            WHERE id_animal = :id
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id' => $id
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    /**
+     * Vérifier si un animal possède encore des commandes.
+     */
+    public function hasOrders(int $id): bool
+    {
+        $sql = "
+            SELECT COUNT(*)
+            FROM commande
+            WHERE id_animal = :id
+        ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id' => $id
+        ]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    /**
+     * Supprimer définitivement un animal.
+     *
+     * Conditions :
+     * - L'animal doit déjà être supprimé logiquement.
+     * - Il ne doit avoir aucune association dans propriete.
+     * - Il ne doit avoir aucune commande.
+     */
+    public function deletePermanently(int $id): bool
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            $sql = "
+                DELETE FROM animal
+                WHERE id = :id
+                  AND deleted_at IS NOT NULL
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM propriete
+                      WHERE propriete.id_animal = animal.id
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM commande
+                      WHERE commande.id_animal = animal.id
+                  )
+            ";
+
+            $stmt = $this->pdo->prepare($sql);
+
+            $stmt->execute([
+                'id' => $id
+            ]);
+
+            $supprime = $stmt->rowCount() > 0;
+
+            $this->pdo->commit();
+
+            return $supprime;
+        } catch (Throwable $e) {
+
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
     }
 }
