@@ -39,8 +39,8 @@
 | 1 | Produits et catégories | En cours | 08/12/26 |
 | 2 | Commandes et lignes de commande | En cours | 08/12/26 |
 | 3 | Tri, recherche et filtres | Terminé | 14/12/26 |
-| 4 | Formulaires complets | En cours | 11/12/26 |
-| 5 | Suppression logique et suppression définitive | En cours | 11/12/26 |
+| 4 | Formulaires complets | Terminé | 11/12/26 |
+| 5 | Suppression logique et suppression définitive | Terminé | 17/12/26 |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -128,15 +128,17 @@ AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec 
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
+- [x] Champ `deleted_at` présent sur les entités concernées
+- [x] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
+- [x] Les listes et les recherches ignorent les lignes supprimées
+- [x] Suppression définitive réservée à l'administrateur
 - [x] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
 - un animal associé a une commande ne peut pas etre supprimé pour preserver l'historique des commandes.
-…
+- un animal associé à un proprietaire ne peut pas etre supprimé definitivement afin de preserver l'historque des associations 
+- un client possedant encore des animaux associés ou des commandes ne peut pas etre supprimé definitivement 
+- la suppression logique conserve les enregistrements et leurs associations. Seule la restauration est autorisée par l'administrateur.
 
 ---
 
@@ -163,12 +165,14 @@ AnimalService appelle AnimalRepository, qui fait et execute la requete sql avec 
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
+- [x] Modification du nom et de l'e-mail
 - [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
+- [x] Aucun champ « rôle » accepté dans une requête de profil
 - [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** 
+- on a deja a la consultation et la modification du profil.
+- La methode `postEditProfile()` n'accepte que les champs nom, prénom, email et adresse. Le changement de mot de passe et le test de protection du rôle restent à vérifier.
 
 ---
 

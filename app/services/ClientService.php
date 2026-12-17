@@ -184,4 +184,69 @@ class ClientService
             $ordre
         );
     }
+
+    /**
+     * Restaurer un client supprimé logiquement.
+     */
+    public function restoreClient(int $idClient): bool
+    {
+        if ($idClient <= 0) {
+            throw new InvalidArgumentException("Identifiant du client invalide.");
+        }
+
+        // Vérifier que le client existe et qu'il est supprimé.
+        $client = $this->clientRepository->findDeletedClientById($idClient);
+
+        if ($client === false) {
+            throw new InvalidArgumentException(
+                "Ce client n'existe pas ou n'est pas supprimé."
+            );
+        }
+
+        return $this->clientRepository->restoreClient($idClient);
+    }
+
+    /**
+     * Récupérer la liste des clients supprimés.
+     */
+    public function getDeletedClients(): array
+    {
+        return $this->clientRepository->findDeletedClients();
+    }
+
+    /**
+     * Supprimer définitivement un client.
+     */
+    public function deleteClientPermanently(int $idClient): bool
+    {
+        if ($idClient <= 0) {
+            throw new InvalidArgumentException("Identifiant du client invalide.");
+        }
+
+        // Vérifier que le client est bien supprimé logiquement.
+        $client = $this->clientRepository->findDeletedClientById($idClient);
+
+        if ($client === false) {
+            throw new InvalidArgumentException(
+                "Ce client n'existe pas ou n'est pas supprimé."
+            );
+        }
+
+        // Vérifier que le client ne possède aucun animal.
+        if ($this->clientRepository->hasAnimals($idClient)) {
+            throw new DomainException(
+                "Impossible de supprimer définitivement ce client : il possède encore des animaux associés."
+            );
+        }
+
+        // Vérifier que le client ne possède aucune commande.
+        if ($this->clientRepository->hasOrders($idClient)) {
+            throw new DomainException(
+                "Impossible de supprimer définitivement ce client : il possède encore des commandes."
+            );
+        }
+
+        // Effectuer la suppression définitive.
+        return $this->clientRepository->deleteClientPermanently($idClient);
+    }
 }

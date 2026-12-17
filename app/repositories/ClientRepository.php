@@ -10,7 +10,7 @@ class ClientRepository
     }
 
     /**
-     * Récupérer tous les clients.
+     * Récupérer tous les clients actifs.
      */
     public function findAllClients(): array
     {
@@ -27,6 +27,7 @@ class ClientRepository
             INNER JOIN role r
                 ON r.id = u.id_role
             WHERE r.libelle = 'client'
+              AND u.deleted_at IS NULL
             ORDER BY ui.nom ASC, ui.prenom ASC
         ";
 
@@ -34,7 +35,7 @@ class ClientRepository
     }
 
     /**
-     * Rechercher un client par son identifiant.
+     * Rechercher un client actif par son identifiant.
      */
     public function findClientById(int $idClient): array|false
     {
@@ -52,6 +53,7 @@ class ClientRepository
                 ON r.id = u.id_role
             WHERE u.id = :id
               AND r.libelle = 'client'
+              AND u.deleted_at IS NULL
             LIMIT 1
         ";
 
@@ -65,7 +67,7 @@ class ClientRepository
     }
 
     /**
-     * Récupérer les animaux appartenant à un client.
+     * Récupérer les animaux actifs appartenant à un client.
      */
     public function findAnimalsByClient(int $idClient): array
     {
@@ -85,6 +87,7 @@ class ClientRepository
             INNER JOIN espece e
                 ON e.id = r.id_espece
             WHERE p.id_utilisateur = :idClient
+              AND a.deleted_at IS NULL
             ORDER BY a.nom ASC
         ";
 
@@ -165,118 +168,60 @@ class ClientRepository
     }
 
     /**
-     * Supprimer un client et ses informations personnelles.
+     * Supprimer logiquement un client.
      *
-     * La suppression est refusée si le client possède
-     * encore des animaux ou des commandes.
+     * Le compte est conservé dans la base de données.
+     * Ses animaux, ses associations et ses commandes sont conservés.
      */
     public function deleteClient(int $idClient): bool
     {
-        try {
-            $this->pdo->beginTransaction();
+        $sql = "
+        UPDATE utilisateur
+        SET deleted_at = CURRENT_TIMESTAMP
+        WHERE id = :id
+          AND deleted_at IS NULL
+          AND id_role = (
+              SELECT id
+              FROM role
+              WHERE libelle = 'client'
+          )
+    ";
 
-            // Vérifier que le client existe et récupérer
-            // l'identifiant de ses informations personnelles.
-            $sql = "
-                SELECT
-                    u.id_utilisateur_info
-                FROM utilisateur u
-                INNER JOIN role r
-                    ON r.id = u.id_role
-                WHERE u.id = :id
-                  AND r.libelle = 'client'
-                LIMIT 1
-            ";
+        $stmt = $this->pdo->prepare($sql);
 
-            $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            'id' => $idClient
+        ]);
 
-            $stmt->execute([
-                'id' => $idClient
-            ]);
-
-            $idInfo = $stmt->fetchColumn();
-
-            if ($idInfo === false) {
-                $this->pdo->rollBack();
-                return false;
-            }
-
-            // Vérifier les relations avec les animaux.
-            if ($this->hasAnimals($idClient)) {
-                throw new DomainException(
-                    "Impossible de supprimer ce client : il possède encore des animaux."
-                );
-            }
-
-            // Vérifier les relations avec les commandes.
-            if ($this->hasOrders($idClient)) {
-                throw new DomainException(
-                    "Impossible de supprimer ce client : il possède encore des commandes."
-                );
-            }
-
-            // Supprimer le compte utilisateur.
-            $sqlUser = "
-                DELETE FROM utilisateur
-                WHERE id = :id
-            ";
-
-            $stmtUser = $this->pdo->prepare($sqlUser);
-
-            $stmtUser->execute([
-                'id' => $idClient
-            ]);
-
-            // Supprimer les informations personnelles.
-            $sqlInfo = "
-                DELETE FROM utilisateur_info
-                WHERE id = :idInfo
-            ";
-
-            $stmtInfo = $this->pdo->prepare($sqlInfo);
-
-            $stmtInfo->execute([
-                'idInfo' => $idInfo
-            ]);
-
-            $this->pdo->commit();
-
-            return true;
-        } catch (Throwable $e) {
-
-            if ($this->pdo->inTransaction()) {
-                $this->pdo->rollBack();
-            }
-
-            throw $e;
-        }
+        return $stmt->rowCount() > 0;
     }
 
     /**
-     * Rechercher des clients par nom, prénom ou adresse e-mail.
+     * Rechercher des clients actifs par nom, prénom ou adresse e-mail.
      */
     public function searchClients(string $recherche): array
     {
         $sql = "
-        SELECT
-            u.id,
-            u.email,
-            ui.nom,
-            ui.prenom,
-            ui.adresse
-        FROM utilisateur u
-        INNER JOIN utilisateur_info ui
-            ON ui.id = u.id_utilisateur_info
-        INNER JOIN role r
-            ON r.id = u.id_role
-        WHERE r.libelle = 'client'
-          AND (
-              ui.nom LIKE :recherche
-              OR ui.prenom LIKE :recherche
-              OR u.email LIKE :recherche
-          )
-        ORDER BY ui.nom ASC, ui.prenom ASC
-    ";
+            SELECT
+                u.id,
+                u.email,
+                ui.nom,
+                ui.prenom,
+                ui.adresse
+            FROM utilisateur u
+            INNER JOIN utilisateur_info ui
+                ON ui.id = u.id_utilisateur_info
+            INNER JOIN role r
+                ON r.id = u.id_role
+            WHERE r.libelle = 'client'
+              AND u.deleted_at IS NULL
+              AND (
+                  ui.nom LIKE :recherche
+                  OR ui.prenom LIKE :recherche
+                  OR u.email LIKE :recherche
+              )
+            ORDER BY ui.nom ASC, ui.prenom ASC
+        ";
 
         $stmt = $this->pdo->prepare($sql);
 
@@ -288,7 +233,7 @@ class ClientRepository
     }
 
     /**
-     * Récupérer les clients avec recherche et tri.
+     * Récupérer les clients actifs avec recherche et tri.
      *
      * @param string $recherche Terme recherché (facultatif).
      * @param string $tri Critère de tri : nom, prenom ou email.
@@ -318,31 +263,32 @@ class ClientRepository
         $colonneTri = $colonnesAutorisees[$tri];
 
         $sql = "
-        SELECT
-            u.id,
-            u.email,
-            ui.nom,
-            ui.prenom,
-            ui.adresse
-        FROM utilisateur u
-        INNER JOIN utilisateur_info ui
-            ON ui.id = u.id_utilisateur_info
-        INNER JOIN role r
-            ON r.id = u.id_role
-        WHERE r.libelle = 'client'
-    ";
+            SELECT
+                u.id,
+                u.email,
+                ui.nom,
+                ui.prenom,
+                ui.adresse
+            FROM utilisateur u
+            INNER JOIN utilisateur_info ui
+                ON ui.id = u.id_utilisateur_info
+            INNER JOIN role r
+                ON r.id = u.id_role
+            WHERE r.libelle = 'client'
+              AND u.deleted_at IS NULL
+        ";
 
         $parametres = [];
 
         // Ajouter la recherche uniquement si elle est renseignée.
         if ($recherche !== '') {
             $sql .= "
-            AND (
-                ui.nom LIKE :nom
-                OR ui.prenom LIKE :prenom
-                OR u.email LIKE :email
-            )
-        ";
+                AND (
+                    ui.nom LIKE :nom
+                    OR ui.prenom LIKE :prenom
+                    OR u.email LIKE :email
+                )
+            ";
 
             $valeurRecherche = '%' . $recherche . '%';
 
@@ -360,5 +306,170 @@ class ClientRepository
         $stmt->execute($parametres);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Rechercher un client supprimé par son identifiant.
+     */
+    public function findDeletedClientById(int $idClient): array|false
+    {
+        $sql = "
+        SELECT
+            u.id,
+            u.email,
+            u.deleted_at,
+            ui.nom,
+            ui.prenom,
+            ui.adresse
+        FROM utilisateur u
+        INNER JOIN utilisateur_info ui
+            ON u.id_utilisateur_info = ui.id
+        INNER JOIN role r
+            ON u.id_role = r.id
+        WHERE u.id = :id
+          AND u.deleted_at IS NOT NULL
+          AND r.libelle = 'client'
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id' => $idClient
+        ]);
+
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Restaurer un client supprimé logiquement.
+     */
+    public function restoreClient(int $idClient): bool
+    {
+        $sql = "
+        UPDATE utilisateur
+        SET deleted_at = NULL
+        WHERE id = :id
+          AND deleted_at IS NOT NULL
+          AND id_role = (
+              SELECT id
+              FROM role
+              WHERE libelle = 'client'
+          )
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+
+        $stmt->execute([
+            'id' => $idClient
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /**
+     * Récupérer la liste des clients supprimés logiquement.
+     */
+    public function findDeletedClients(): array
+    {
+        $sql = "
+        SELECT
+            u.id,
+            u.email,
+            u.deleted_at,
+            ui.nom,
+            ui.prenom,
+            ui.adresse
+        FROM utilisateur u
+        INNER JOIN utilisateur_info ui
+            ON u.id_utilisateur_info = ui.id
+        INNER JOIN role r
+            ON u.id_role = r.id
+        WHERE u.deleted_at IS NOT NULL
+          AND r.libelle = 'client'
+        ORDER BY u.deleted_at DESC
+    ";
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Supprimer définitivement un client.
+     *
+     * Supprime le compte utilisateur et ses informations personnelles
+     * si celles-ci ne sont référencées par aucun autre utilisateur.
+     */
+    public function deleteClientPermanently(int $idClient): bool
+    {
+        try {
+            $this->pdo->beginTransaction();
+
+            // Récupérer l'identifiant des informations personnelles.
+            $sql = "
+            SELECT u.id_utilisateur_info
+            FROM utilisateur u
+            INNER JOIN role r ON r.id = u.id_role
+            WHERE u.id = :id
+              AND u.deleted_at IS NOT NULL
+              AND r.libelle = 'client'
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $idClient]);
+
+            $idInfo = $stmt->fetchColumn();
+
+            if ($idInfo === false) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            // Supprimer le compte utilisateur.
+            $sql = "
+            DELETE FROM utilisateur
+            WHERE id = :id
+              AND deleted_at IS NOT NULL
+              AND id_role = (
+                  SELECT id FROM role WHERE libelle = 'client'
+              )
+        ";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute(['id' => $idClient]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->pdo->rollBack();
+                return false;
+            }
+
+            // Supprimer les informations personnelles uniquement
+            // si aucun autre utilisateur ne les utilise.
+            if ($idInfo !== null) {
+                $sql = "
+                DELETE FROM utilisateur_info
+                WHERE id = :idInfo
+                  AND NOT EXISTS (
+                      SELECT 1
+                      FROM utilisateur
+                      WHERE id_utilisateur_info = :idInfo
+                  )
+            ";
+
+                $stmt = $this->pdo->prepare($sql);
+                $stmt->execute(['idInfo' => $idInfo]);
+            }
+
+            $this->pdo->commit();
+
+            return true;
+        } catch (Throwable $e) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+
+            throw $e;
+        }
     }
 }

@@ -13,6 +13,7 @@ class AnimalService
         $this->animalRepository = $animalRepository;
         $this->userRepository = $userRepository;
     }
+
     /**
      * Récupérer tous les animaux.
      */
@@ -255,7 +256,7 @@ class AnimalService
     }
 
     /**
-     * Supprimer un animal.
+     * Supprimer logiquement un animal.
      */
     public function deleteAnimal(int $id): array
     {
@@ -289,6 +290,131 @@ class AnimalService
                 'ok' => false,
                 'errors' => [
                     'general' => "Une erreur est survenue lors de la suppression de l'animal."
+                ]
+            ];
+        }
+    }
+
+    /**
+     * Restaurer un animal supprimé logiquement.
+     */
+    public function restoreAnimal(int $id): array
+    {
+        if ($id <= 0) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Identifiant de l'animal invalide."
+                ]
+            ];
+        }
+
+        if (!$this->animalRepository->findDeletedById($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "L'animal demandé n'existe pas ou n'est pas supprimé."
+                ]
+            ];
+        }
+
+        try {
+            $restaure = $this->animalRepository->restore($id);
+
+            return [
+                'ok' => $restaure,
+                'errors' => $restaure
+                    ? []
+                    : ['general' => "La restauration de l'animal a échoué."]
+            ];
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de la restauration de l'animal."
+                ]
+            ];
+        }
+    }
+
+    /**
+     * Récupérer la liste des animaux supprimés.
+     */
+    public function getDeletedAnimals(): array
+    {
+        return $this->animalRepository->findDeletedAnimals();
+    }
+
+    /**
+     * Supprimer définitivement un animal.
+     */
+    public function deleteAnimalPermanently(int $id): array
+    {
+        // Vérifier l'identifiant.
+        if ($id <= 0) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Identifiant de l'animal invalide."
+                ]
+            ];
+        }
+
+        // Vérifier que l'animal existe et qu'il est supprimé logiquement.
+        $animal = $this->animalRepository->findDeletedById($id);
+
+        if ($animal === false) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "L'animal demandé n'existe pas ou n'est pas supprimé."
+                ]
+            ];
+        }
+
+        // Vérifier les associations avec les propriétaires.
+        if ($this->animalRepository->hasAssociations($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Impossible de supprimer définitivement cet animal : il possède encore des associations avec des propriétaires."
+                ]
+            ];
+        }
+
+        // Vérifier les commandes.
+        if ($this->animalRepository->hasOrders($id)) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Impossible de supprimer définitivement cet animal : il possède encore des commandes."
+                ]
+            ];
+        }
+
+        try {
+            $supprime = $this->animalRepository->deletePermanently($id);
+
+            return [
+                'ok' => $supprime,
+                'errors' => $supprime
+                    ? []
+                    : [
+                        'general' => "La suppression définitive de l'animal a échoué."
+                    ]
+            ];
+        } catch (PDOException $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur est survenue lors de la suppression définitive de l'animal."
+                ]
+            ];
+        } catch (Throwable $e) {
+            return [
+                'ok' => false,
+                'errors' => [
+                    'general' => "Une erreur inattendue est survenue lors de la suppression définitive de l'animal."
                 ]
             ];
         }

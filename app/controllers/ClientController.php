@@ -328,4 +328,94 @@ class ClientController
             );
         }
     }
+
+    /**
+     * Restaurer un client supprimé logiquement.
+     */
+    public function postRestoreClient(string $id): void
+    {
+        // Seul l'administrateur peut restaurer un client.
+        if (!Authorization::requireRole(['admin'])) return;
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        // Vérifier l'identifiant.
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id <= 0) {
+            Flight::halt(400, 'Identifiant du client invalide.');
+            return;
+        }
+
+        try {
+            // Demander au service de restaurer le client.
+            $this->clientService->restoreClient($id);
+
+            Flight::redirect('/clients');
+        } catch (InvalidArgumentException $e) {
+            Flight::halt(404, $e->getMessage());
+        } catch (Throwable $e) {
+            Flight::halt(
+                500,
+                'Une erreur est survenue lors de la restauration du client.'
+            );
+        }
+    }
+
+    /**
+     * Afficher la liste des clients supprimés.
+     */
+    public function showDeletedClients(): void
+    {
+        // Seul l'administrateur peut consulter les clients supprimés.
+        if (!Authorization::requireRole(['admin'])) return;
+
+        // Récupérer les clients supprimés.
+        $clients = $this->clientService->getDeletedClients();
+
+        // Afficher la vue.
+        Flight::render('client/deleted', [
+            'clients' => $clients
+        ]);
+    }
+
+    /**
+     * Supprimer définitivement un client.
+     */
+    public function postDeleteClientPermanently(string $id): void
+    {
+        // Seul l'administrateur peut effectuer cette opération.
+        if (!Authorization::requireRole(['admin'])) return;
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton CSRF invalide.');
+            return;
+        }
+
+        // Vérifier l'identifiant.
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+
+        if ($id === false || $id <= 0) {
+            Flight::halt(400, 'Identifiant du client invalide.');
+            return;
+        }
+
+        try {
+            $this->clientService->deleteClientPermanently($id);
+
+            Flight::redirect('/clients/supprimes');
+        } catch (DomainException | InvalidArgumentException $e) {
+            Flight::halt(400, $e->getMessage());
+        } catch (Throwable $e) {
+            Flight::halt(
+                500,
+                'Une erreur est survenue lors de la suppression définitive du client.'
+            );
+        }
+    }
 }

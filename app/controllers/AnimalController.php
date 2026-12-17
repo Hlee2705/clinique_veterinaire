@@ -359,6 +359,37 @@ class AnimalController
         Flight::render('layouts/main', ['title' => 'Fiche animal']);
     }
 
+    /**
+     * Restaurer un animal supprimé logiquement.
+     */
+    public function postRestoreAnimal(string $id): void
+    {
+        // Seul l'administrateur peut restaurer un animal.
+        if (!$this->authorize(['admin'])) return;
+
+        // Vérifier l'identifiant.
+        $id = $this->validateId($id, 'Identifiant de l\'animal invalide.');
+
+        if ($id === null) return;
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton de sécurité invalide.');
+            return;
+        }
+
+        // Demander au service de restaurer l'animal.
+        $resultat = $this->animalService->restoreAnimal($id);
+
+        if ($resultat['ok']) {
+            Flight::redirect('/animals');
+            return;
+        }
+
+        // En cas d'échec, afficher le message d'erreur.
+        Flight::halt(400, $resultat['errors']['general'] ?? "La restauration de l'animal a échoué.");
+    }
+
     private function authorize(array $roles): bool
     {
         return Authorization::requireRole($roles);
@@ -372,5 +403,60 @@ class AnimalController
             return null;
         }
         return $validated;
+    }
+
+    /**
+     * Afficher la liste des animaux supprimés.
+     */
+    public function showDeletedAnimals(): void
+    {
+        // Seul l'administrateur peut consulter les animaux supprimés.
+        if (!$this->authorize(['admin'])) return;
+
+        // Récupérer les animaux supprimés.
+        $animaux = $this->animalService->getDeletedAnimals();
+
+        // Afficher la vue.
+        Flight::render('animals/deleted', [
+            'animaux' => $animaux
+        ]);
+    }
+
+    /**
+     * Supprimer définitivement un animal.
+     */
+    public function postDeleteAnimalPermanently(string $id): void
+    {
+        // Seul l'administrateur peut supprimer définitivement un animal.
+        if (!$this->authorize(['admin'])) return;
+
+        // Vérifier l'identifiant.
+        $id = $this->validateId(
+            $id,
+            'Identifiant de l\'animal invalide.'
+        );
+
+        if ($id === null) return;
+
+        // Vérifier le jeton CSRF.
+        if (!Csrf::verifyToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Jeton de sécurité invalide.');
+            return;
+        }
+
+        // Demander au service de supprimer définitivement l'animal.
+        $resultat = $this->animalService->deleteAnimalPermanently($id);
+
+        if ($resultat['ok']) {
+            Flight::redirect('/animals/supprimes');
+            return;
+        }
+
+        // En cas d'échec, afficher le message d'erreur.
+        Flight::halt(
+            400,
+            $resultat['errors']['general']
+                ?? "La suppression définitive de l'animal a échoué."
+        );
     }
 }
